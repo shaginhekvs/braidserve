@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BraidServe — Recursive Self-Healing Control Plane for Heterogeneous AI Serving</title>
+<title>BraidServe — Self-Evolving Control Plane for Heterogeneous AI Serving</title>
 <link rel="icon" type="image/svg+xml" href="assets/braidserve-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,6 @@
   :root {
     --bg: #FFFFFF;
     --bg-soft: #F8FAFC;
-    --bg-card: #FFFFFF;
     --border: #E2E8F0;
     --border-hover: #0E6A70;
     --text: #0F172A;
@@ -27,9 +26,10 @@
     --code-header: #111827;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
   body {
     margin: 0;
+    overflow-x: hidden;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--bg);
     color: var(--text);
@@ -48,91 +48,120 @@
     border-bottom: 1px solid var(--border);
   }
 
+  /* Responsive single-row sticky navbar */
   nav {
-    position: sticky; top: 0; z-index: 50;
+    position: sticky; top: 0; z-index: 60;
     backdrop-filter: blur(12px);
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.92);
     border-bottom: 1px solid var(--border);
   }
   .nav-inner {
-    max-width: 1180px; margin: 0 auto; padding: 0.8rem 1.5rem;
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    max-width: 1180px; margin: 0 auto; padding: 0.72rem 1.25rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
   }
   .brand {
-    display: flex; align-items: center; gap: 0.6rem;
-    font-weight: 800; font-size: 1.15rem; color: var(--text); letter-spacing: -0.025em;
+    display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0;
+    font-weight: 800; font-size: 1.12rem; color: var(--text); letter-spacing: -0.025em;
   }
   .brand:hover { text-decoration: none; }
-  .brand img { width: 32px; height: 32px; border-radius: 8px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15); }
-  .nav-links { display: flex; align-items: center; gap: 1.4rem; font-size: 0.9rem; font-weight: 500; flex-wrap: wrap; }
-  .nav-links a { color: var(--text-muted); transition: color 0.15s; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14); }
+  .nav-links { display: flex; align-items: center; gap: 1.35rem; font-size: 0.89rem; font-weight: 500; }
+  .nav-links a { color: var(--text-muted); transition: color 0.15s; white-space: nowrap; }
   .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .nav-right { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
   .nav-cta {
     background: var(--text); color: #FFFFFF !important; font-weight: 600 !important;
-    padding: 0.48rem 0.95rem; border-radius: 8px; font-size: 0.85rem;
+    padding: 0.46rem 0.9rem; border-radius: 8px; font-size: 0.84rem; white-space: nowrap;
     transition: background 0.15s;
   }
-  .nav-cta:hover { background: var(--teal); }
+  .nav-cta:hover { background: var(--teal); text-decoration: none; }
+  .menu-btn {
+    display: none; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--text);
+    font-size: 1.15rem; cursor: pointer; line-height: 1;
+  }
+  .mobile-drawer {
+    display: none; flex-direction: column; gap: 0.25rem;
+    padding: 0.6rem 1.25rem 1rem; background: #FFFFFF;
+    border-top: 1px solid var(--border);
+  }
+  .mobile-drawer.open { display: flex; }
+  .mobile-drawer a {
+    color: var(--text); font-weight: 500; font-size: 0.95rem;
+    padding: 0.5rem 0.4rem; border-radius: 6px;
+  }
+  .mobile-drawer a:hover { background: var(--bg-soft); text-decoration: none; }
 
-  .container { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+  @media (max-width: 820px) {
+    .nav-links { display: none; }
+    .menu-btn { display: inline-flex; }
+  }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
 
   .hero {
-    padding: 4.1rem 0 3.9rem;
-    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 2.5rem; align-items: center;
+    padding: 3.8rem 0 3.6rem;
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 2.4rem; align-items: center;
   }
-  @media (max-width: 940px) { .hero { grid-template-columns: 1fr; padding: 2.6rem 0 3rem; } }
-  .pill {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-    background: #ECFEFF; border: 1px solid #A5F3FC; color: #0E6A70; margin-bottom: 1.15rem;
+  @media (max-width: 940px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding: 2.2rem 0 2.6rem; gap: 1.8rem; }
   }
-  .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
   h1 {
-    font-size: clamp(2.25rem, 4.1vw, 3.35rem);
-    line-height: 1.08; letter-spacing: -0.04em; font-weight: 800; margin: 0 0 1.05rem; color: var(--text);
+    font-size: clamp(2rem, 4.1vw, 3.25rem);
+    line-height: 1.09; letter-spacing: -0.035em; font-weight: 800; margin: 0 0 1rem; color: var(--text);
   }
   .grad-text { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .hero-sub { font-size: 1.05rem; color: var(--text-muted); margin: 0 0 1.7rem; max-width: 560px; }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .hero-sub { font-size: 1.02rem; color: var(--text-muted); margin: 0 0 1.55rem; max-width: 560px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; }
   .btn-primary {
-    background: var(--grad); color: #FFFFFF; font-weight: 600; padding: 0.74rem 1.4rem;
-    border-radius: 10px; font-size: 0.94rem; display: inline-flex; align-items: center; gap: 0.45rem;
-    box-shadow: 0 8px 24px rgba(14, 106, 112, 0.28); transition: transform 0.15s, box-shadow 0.15s;
+    background: var(--grad); color: #FFFFFF; font-weight: 600; padding: 0.72rem 1.35rem;
+    border-radius: 10px; font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    box-shadow: 0 8px 24px rgba(14, 106, 112, 0.26); transition: transform 0.15s, box-shadow 0.15s;
   }
-  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(14, 106, 112, 0.36); text-decoration: none; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(14, 106, 112, 0.34); text-decoration: none; }
   .btn-secondary {
-    background: #FFFFFF; color: var(--text); font-weight: 600; padding: 0.74rem 1.25rem;
-    border-radius: 10px; font-size: 0.94rem; border: 1px solid #CBD5E1;
-    display: inline-flex; align-items: center; gap: 0.45rem; transition: border-color 0.15s, background 0.15s;
+    background: #FFFFFF; color: var(--text); font-weight: 600; padding: 0.72rem 1.2rem;
+    border-radius: 10px; font-size: 0.92rem; border: 1px solid #CBD5E1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; transition: border-color 0.15s, background 0.15s;
   }
   .btn-secondary:hover { border-color: var(--teal); background: #F8FAFC; text-decoration: none; }
+  @media (max-width: 520px) {
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .btn-primary, .btn-secondary { width: 100%; }
+  }
 
   .code-window {
+    width: 100%; min-width: 0;
     background: var(--code-bg); border: 1px solid #1E293B; border-radius: 14px;
-    overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
   }
   .code-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0.65rem 0.9rem; background: var(--code-header); border-bottom: 1px solid #1E293B;
-    gap: 0.5rem; flex-wrap: wrap;
+    padding: 0.55rem 0.75rem; background: var(--code-header); border-bottom: 1px solid #1E293B;
+    gap: 0.5rem;
   }
-  .code-tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+  .code-tabs {
+    display: flex; gap: 0.25rem; flex-wrap: nowrap; overflow-x: auto;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; min-width: 0;
+  }
+  .code-tabs::-webkit-scrollbar { display: none; }
   .code-tab {
     background: transparent; border: 1px solid transparent; color: #94A3B8;
-    font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 600;
-    padding: 0.3rem 0.62rem; border-radius: 6px; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-size: 0.74rem; font-weight: 600;
+    padding: 0.28rem 0.58rem; border-radius: 6px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
   }
   .code-tab.active { background: rgba(14, 165, 233, 0.2); color: #E0F2FE; border-color: rgba(56, 189, 248, 0.45); }
   .copy-btn {
     background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.22);
     color: #CBD5E1; font-size: 0.72rem; font-weight: 600; padding: 0.26rem 0.55rem;
-    border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif;
+    border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; flex-shrink: 0;
   }
   .copy-btn:hover { background: rgba(148, 163, 184, 0.22); color: #FFFFFF; }
   .code-body {
-    margin: 0; padding: 1.15rem 1.25rem; overflow-x: auto;
-    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.65; color: #E2E8F0;
-    min-height: 295px;
+    margin: 0; padding: 1.05rem 1.15rem; overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.62; color: #E2E8F0;
+    min-height: 255px;
   }
   .kw { color: #C084FC; }
   .str { color: #34D399; }
@@ -141,119 +170,131 @@
   .num { color: #FBBF24; }
 
   .kpi-strip {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; padding: 2.5rem 0 1rem;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; padding: 2.2rem 0 0.8rem;
   }
-  @media (max-width: 900px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 960px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .kpi-strip { grid-template-columns: minmax(0, 1fr); } }
   .kpi-card {
     background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
-    padding: 1.15rem 1.1rem;
+    padding: 1.05rem 1rem;
   }
   .kpi-val {
-    font-size: 1.62rem; font-weight: 800; letter-spacing: -0.03em;
+    font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em;
     background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .kpi-lbl { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.38; }
+  .kpi-lbl { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.4; }
 
-  section.block { padding: 3.5rem 0; }
+  section.block { padding: 3.2rem 0; }
   section.soft-band { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .sec-head { text-align: center; max-width: 740px; margin: 0 auto 2.3rem; }
+  .sec-head { text-align: center; max-width: 740px; margin: 0 auto 2.1rem; }
   .sec-eyebrow {
-    display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--teal); font-weight: 700; margin-bottom: 0.45rem;
+    display: inline-block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--teal); font-weight: 700; margin-bottom: 0.4rem;
   }
-  h2 { font-size: clamp(1.65rem, 3vw, 2.25rem); letter-spacing: -0.03em; margin: 0 0 0.65rem; font-weight: 800; color: var(--text); }
-  .sec-sub { color: var(--text-muted); margin: 0; font-size: 1rem; }
+  h2 { font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -0.03em; margin: 0 0 0.6rem; font-weight: 800; color: var(--text); }
+  .sec-sub { color: var(--text-muted); margin: 0; font-size: 0.98rem; }
 
-  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-  @media (max-width: 860px) { .steps-grid { grid-template-columns: 1fr; } }
+  .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
+  @media (max-width: 860px) { .steps-grid { grid-template-columns: minmax(0, 1fr); } }
   .step-card {
-    background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem;
+    background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; padding: 1.35rem;
   }
   .step-num {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
     color: var(--teal); background: #ECFEFF; border: 1px solid #A5F3FC;
-    display: inline-block; padding: 0.2rem 0.55rem; border-radius: 6px; margin-bottom: 0.8rem;
+    display: inline-block; padding: 0.18rem 0.52rem; border-radius: 6px; margin-bottom: 0.75rem;
   }
-  .step-card h3 { margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700; }
-  .step-card p { margin: 0; font-size: 0.91rem; color: var(--text-muted); }
+  .step-card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: 700; }
+  .step-card p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
 
-  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
-  @media (max-width: 900px) { .bento { grid-template-columns: 1fr; } }
+  .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  @media (max-width: 900px) { .bento { grid-template-columns: minmax(0, 1fr); } }
   .card {
     background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
-    padding: 1.45rem; transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+    padding: 1.35rem; transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
   }
   .card:hover { border-color: var(--border-hover); box-shadow: 0 10px 30px rgba(14, 106, 112, 0.08); transform: translateY(-2px); }
   .card-tag {
-    display: inline-block; font-size: 0.71rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.06em; padding: 0.2rem 0.55rem; border-radius: 6px;
-    background: #ECFEFF; color: #0E6A70; margin-bottom: 0.75rem;
+    display: inline-block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; padding: 0.18rem 0.52rem; border-radius: 6px;
+    background: #ECFEFF; color: #0E6A70; margin-bottom: 0.7rem;
   }
-  .card h3 { margin: 0 0 0.45rem; font-size: 1.07rem; font-weight: 700; color: var(--text); }
-  .card p { margin: 0; color: var(--text-muted); font-size: 0.91rem; }
+  .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .card p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
   .card code, .step-card code {
     font-family: 'JetBrains Mono', monospace; font-size: 0.84em;
     background: #F1F5F9; padding: 0.1em 0.35em; border-radius: 4px; color: #1E293B;
   }
 
-  .gallery-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.35rem; }
+  .gallery-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.25rem; }
   .g-tab {
     background: #FFFFFF; border: 1px solid var(--border); color: var(--text-muted);
-    padding: 0.5rem 0.95rem; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    padding: 0.46rem 0.85rem; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
     font-family: 'Inter', sans-serif; transition: all 0.15s;
   }
   .g-tab:hover { border-color: #94A3B8; color: var(--text); }
   .g-tab.active { background: var(--text); border-color: var(--text); color: #FFFFFF; }
   .gallery-frame {
-    background: #FFFFFF; border-radius: 14px; padding: 1.25rem;
+    background: #FFFFFF; border-radius: 14px; padding: 1rem;
     border: 1px solid var(--border); box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
-    margin-bottom: 0.9rem; text-align: center;
+    margin-bottom: 0.85rem; text-align: center;
   }
   .gallery-frame img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
-  .gallery-cap { color: var(--text-muted); font-size: 0.91rem; text-align: center; max-width: 840px; margin: 0 auto; }
+  .gallery-cap { color: var(--text-muted); font-size: 0.9rem; text-align: center; max-width: 840px; margin: 0 auto; }
 
   .docs-shell {
-    display: grid; grid-template-columns: 255px 1fr;
+    display: grid; grid-template-columns: 245px minmax(0, 1fr);
     background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px;
-    overflow: hidden; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06); min-height: 520px;
+    overflow: hidden; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06); min-height: 480px;
   }
-  @media (max-width: 820px) { .docs-shell { grid-template-columns: 1fr; } }
-  .docs-nav { background: #F8FAFC; border-right: 1px solid var(--border); padding: 1.25rem 0.85rem; }
+  .docs-nav { background: #F8FAFC; border-right: 1px solid var(--border); padding: 1.15rem 0.8rem; }
   .docs-nav-title {
-    font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-subtle);
-    font-weight: 700; padding: 0 0.7rem 0.5rem;
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-subtle);
+    font-weight: 700; padding: 0 0.65rem 0.45rem;
   }
+  .docs-nav-list { display: flex; flex-direction: column; gap: 0.2rem; }
   .doc-btn {
     width: 100%; text-align: left; background: transparent; border: none;
-    color: var(--text-muted); padding: 0.55rem 0.75rem; border-radius: 8px;
-    font-family: 'Inter', sans-serif; font-size: 0.87rem; font-weight: 500;
-    cursor: pointer; display: block; margin-bottom: 0.2rem; transition: background 0.12s;
+    color: var(--text-muted); padding: 0.52rem 0.72rem; border-radius: 8px;
+    font-family: 'Inter', sans-serif; font-size: 0.86rem; font-weight: 500;
+    cursor: pointer; transition: background 0.12s; white-space: nowrap;
   }
   .doc-btn:hover { background: #E2E8F0; color: var(--text); }
   .doc-btn.active { background: #ECFEFF; color: var(--teal); font-weight: 700; }
-  .docs-content { padding: 2rem 2.3rem; overflow-x: auto; }
-  .docs-content h3 { margin-top: 0; font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-  .docs-content h4 { font-size: 1.02rem; color: var(--teal); margin: 1.25rem 0 0.4rem; }
-  .docs-content p, .docs-content li { color: #334155; font-size: 0.93rem; }
+  .docs-content { padding: 1.75rem 2rem; overflow-x: auto; min-width: 0; }
+  @media (max-width: 820px) {
+    .docs-shell { grid-template-columns: minmax(0, 1fr); }
+    .docs-nav { border-right: none; border-bottom: 1px solid var(--border); padding: 0.75rem; }
+    .docs-nav-title { display: none; }
+    .docs-nav-list { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 0.35rem; }
+    .docs-nav-list::-webkit-scrollbar { display: none; }
+    .doc-btn { width: auto; flex-shrink: 0; padding: 0.45rem 0.75rem; font-size: 0.82rem; border: 1px solid var(--border); background: #FFFFFF; }
+    .doc-btn.active { border-color: #A5F3FC; }
+    .docs-content { padding: 1.25rem 1.15rem; }
+  }
+  .docs-content h3 { margin-top: 0; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.45rem; }
+  .docs-content h4 { font-size: 1rem; color: var(--teal); margin: 1.15rem 0 0.35rem; }
+  .docs-content p, .docs-content li { color: #334155; font-size: 0.92rem; }
   .docs-content code {
     font-family: 'JetBrains Mono', monospace; font-size: 0.84em;
     background: #F1F5F9; padding: 0.12em 0.35em; border-radius: 4px; color: #0F172A;
   }
   .docs-content pre {
     background: #0B1120; border: 1px solid #1E293B; border-radius: 10px;
-    padding: 0.95rem 1.15rem; overflow-x: auto;
+    padding: 0.9rem 1rem; overflow-x: auto;
   }
-  .docs-content pre code { background: none; padding: 0; font-size: 0.8rem; color: #E2E8F0; }
+  .docs-content pre code { background: none; padding: 0; font-size: 0.78rem; color: #E2E8F0; }
 
-  table.hal-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.86rem; }
-  table.hal-table th, table.hal-table td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.hal-table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.84rem; min-width: 560px; }
+  table.hal-table th, table.hal-table td { border: 1px solid var(--border); padding: 0.5rem 0.7rem; text-align: left; }
   table.hal-table th { background: #F1F5F9; font-weight: 700; }
 
   footer {
     border-top: 1px solid var(--border); background: var(--bg-soft);
-    padding: 2.2rem 0; color: var(--text-subtle); font-size: 0.87rem;
+    padding: 2rem 0; color: var(--text-subtle); font-size: 0.86rem;
   }
-  .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; }
 </style>
 </head>
 <body>
@@ -268,10 +309,20 @@
       <a href="#how-it-works">How It Works</a>
       <a href="#architecture">Architecture</a>
       <a href="#benchmarks">Benchmarks</a>
-      <a href="#docs">Docs &amp; Guides</a>
+      <a href="#docs">Docs &amp; Glossary</a>
       <a href="https://github.com/shaginhekvs/braidserve/blob/main/paper/braidserve_paper.pdf" target="_blank">Paper (PDF)</a>
-      <a class="nav-cta" href="https://github.com/shaginhekvs/braidserve" target="_blank">GitHub →</a>
     </div>
+    <div class="nav-right">
+      <a class="nav-cta" href="https://github.com/shaginhekvs/braidserve" target="_blank">GitHub →</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#how-it-works">How It Works</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#benchmarks">Benchmarks</a>
+    <a href="#docs">Docs &amp; Glossary</a>
+    <a href="https://github.com/shaginhekvs/braidserve/blob/main/paper/braidserve_paper.pdf" target="_blank">Paper (PDF)</a>
   </div>
 </nav>
 
@@ -279,13 +330,9 @@
   <div class="container">
     <div class="hero">
       <div>
-        <div class="pill">
-          <span class="pill-dot"></span>
-          <span>31/31 Automated Tests · 100.00% LLVM Coverage · 6-Vendor HAL Contract</span>
-        </div>
-        <h1>The <span class="grad-text">Recursive Self-Healing</span> Control Plane for Heterogeneous AI Serving.</h1>
+        <h1>The <span class="grad-text">Self-Evolving</span> Control Plane for Heterogeneous AI Serving.</h1>
         <p class="hero-sub">
-          Serve <strong>multi-tiered workloads</strong>—interactive chat, autonomous agents, batch jobs, Non-AR diffusion, and multimodal encoders—across <strong>heterogeneous hardware</strong> (NVIDIA, AMD, Google TPU, Cerebras, Apple Silicon, ARM64) with lock-free Rust allocators, RFC 2104 HMAC-SHA256 claim checks, CRC32 WAL failover, and an analytical sub-200 ms cold-start budget.
+          Serve <strong>multi-tiered workloads</strong> (interactive chat, long-context coding agents, batch jobs, image/text diffusion, and vision or audio encoders) across <strong>mixed hardware</strong> (NVIDIA, AMD, Google Tensor Processing Units, Cerebras, Apple Silicon, and ARM64 CPUs) with lock-free Rust memory management, cryptographic capability tokens, checksummed crash recovery, and live closed-loop auto-tuning.
         </p>
         <div class="cta-row">
           <a class="btn-primary" href="#docs">Get Started →</a>
@@ -298,8 +345,8 @@
         <div class="code-header">
           <div class="code-tabs">
             <button class="code-tab active" data-tab="rust">Rust Core</button>
-            <button class="code-tab" data-tab="hal">6-Vendor HAL</button>
-            <button class="code-tab" data-tab="feedback">Self-Healing</button>
+            <button class="code-tab" data-tab="hal">Hardware Layer</button>
+            <button class="code-tab" data-tab="feedback">Self-Evolving</button>
             <button class="code-tab" data-tab="make">Quickstart</button>
           </div>
           <button class="copy-btn" id="copyBtn">Copy</button>
@@ -314,23 +361,23 @@
   <div class="kpi-strip">
     <div class="kpi-card">
       <div class="kpi-val">86.6×</div>
-      <div class="kpi-lbl">Mean (119.1× p50) lower chat TTFT vs. <code>mlx_lm.server</code> behind 8 agents (N=3, Python/MLX prototype)</div>
+      <div class="kpi-lbl">Mean (119.1× median) faster time to first token vs. <code>mlx_lm.server</code> behind 8 busy agents (3 trials, Python/Metal prototype)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">61.4×</div>
-      <div class="kpi-lbl">Lock-free magazine slab throughput at 8 threads vs. global mutex pool (2,485.8 Mops/s, Rust core)</div>
+      <div class="kpi-lbl">Lock-free per-thread block allocator throughput at 8 threads vs. a global mutex (2,485.8 Mops/s, Rust core)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">3.30×</div>
-      <div class="kpi-lbl">Live Metal self-healing recovery from cold misconfig (Qwen2.5-3B; 73–79% of hand-tuned oracle)</div>
+      <div class="kpi-lbl">Live Apple Metal recovery from cold-start misconfiguration on Qwen2.5-3B (reaching 73–79% of a hand-tuned static oracle)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">5.65×*</div>
-      <div class="kpi-lbl"><em>Modeled</em> coupled 6-node MoE roofline gain (476 → 2,692 tok/s, 84% of 3,203 tok/s ceiling)</div>
+      <div class="kpi-lbl"><em>Modeled</em> 6-machine Mixture-of-Experts roofline gain (476 → 2,692 tok/s, 84% of the 3,203 tok/s hardware ceiling)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">100.0%</div>
-      <div class="kpi-lbl">LLVM 23 line &amp; function coverage across all 6 core Rust modules (31/31 automated tests)</div>
+      <div class="kpi-lbl">Line &amp; function test coverage across all 6 core Rust modules (31/31 automated unit, concurrency &amp; recovery tests)</div>
     </div>
   </div>
 </div>
@@ -340,23 +387,23 @@
     <div class="sec-head">
       <span class="sec-eyebrow">How It Works</span>
       <h2>One Irreducible Six-Module Core Across Every Workload &amp; Silicon Tier</h2>
-      <p class="sec-sub">Built via reduction pruning over Superfluid and the 7-tuple Inference Execution Planner (IEP)—eliminating five redundant distributed-serving layers.</p>
+      <p class="sec-sub">Built by pruning five redundant distributed-serving layers down to one lock-free Rust control plane and Inference Execution Planner (IEP).</p>
     </div>
     <div class="steps-grid">
       <div class="step-card">
-        <span class="step-num">01 · E-Pool &amp; IEP</span>
-        <h3>Independent Multimodal E-Pool &amp; 7-Tuple Planner</h3>
-        <p>Sandboxed tokenizers and vision/audio encoders scale independently with pre-decode bomb caps and emit HMAC-signed <code>ClaimCheck</code> handles into the lock-free Rust IEP (with a 4.3 ns single-user fast path).</p>
+        <span class="step-num">01 · Multimodal Pool &amp; Planner</span>
+        <h3>Independent Encoders &amp; 7-Tuple Planner</h3>
+        <p>Sandboxed tokenizers and vision/audio encoders scale independently with pre-decode size caps. The daemon mints cryptographically signed <code>ClaimCheck</code> handles (HMAC-SHA256) into the lock-free planner, which includes a 4.3 ns single-user fast path.</p>
       </div>
       <div class="step-card">
-        <span class="step-num">02 · Slab &amp; 6-Vendor HAL</span>
-        <h3>Lock-Free Memory &amp; Hardware-Agnostic HAL</h3>
-        <p>Per-thread ABA-safe magazines with monotonic 2-epoch EBR protect RDMA KV slab indices, an <code>O(1)</code> bump arena resets diffusion scratchpads in 0.42 µs, and <code>AcceleratorBackend</code> validates static-shape bucketing across six commercial vendor profiles.</p>
+        <span class="step-num">02 · Lock-Free Memory &amp; Hardware Layer</span>
+        <h3>Zero-Mutex Blocks &amp; Portable Hardware Layer</h3>
+        <p>Per-thread block caches with monotonic epoch-based reclamation (EBR) prevent use-after-free during remote memory transfers, an <code>O(1)</code> bump arena resets diffusion scratchpads in 0.42 µs, and one Hardware Abstraction Layer (HAL) adapts shapes across six vendor profiles.</p>
       </div>
       <div class="step-card">
-        <span class="step-num">03 · Recursive Healing</span>
+        <span class="step-num">03 · Self-Evolving Feedback</span>
         <h3>Three Nested Self-Healing Loops</h3>
-        <p>Inner-loop telemetry repairs fuzzy prefix misses, chunk stalls, and bad drafts within 1–5 requests; middle-loop ARIES WAL and poison-pill caps isolate faults; outer-loop flow control &amp; BLIS simulation prevent saturation.</p>
+        <p>Live telemetry upgrades broken exact-hash caches to partial prefix reuse and shuts off counterproductive speculative drafts within 1–5 requests; a checksummed write-ahead log (WAL) isolates crashes; and bounded flow control prevents overload.</p>
       </div>
     </div>
   </div>
@@ -367,38 +414,38 @@
     <div class="sec-head">
       <span class="sec-eyebrow">Architecture</span>
       <h2>Engineered to Prevent Production Serving Pathologies</h2>
-      <p class="sec-sub">Every subsystem solves a concrete bottleneck audited against live serving engines and open <code>vllm-project/vllm</code> issues.</p>
+      <p class="sec-sub">Every subsystem addresses a concrete bottleneck audited against live serving engines and open <code>vllm-project/vllm</code> engineering issues.</p>
     </div>
     <div class="bento">
       <div class="card">
         <span class="card-tag">Memory &amp; Concurrency</span>
-        <h3>Zero-Mutex Slab &amp; Bump Arena</h3>
-        <p>Generation-tagged Treiber stacks defeat ABA races; 2-epoch EBR guarantees zero RDMA write-after-free; 64-byte aligned bump arenas accelerate Non-AR diffusion step scratchpads by 13.4×.</p>
+        <h3>Zero-Mutex Block &amp; Bump Allocators</h3>
+        <p>Generation-tagged lock-free stacks prevent ABA pointer reuse races, monotonic epoch queues keep remote memory transfers safe, and 64-byte-aligned bump arenas speed up diffusion step allocation by 13.4×.</p>
       </div>
       <div class="card">
         <span class="card-tag">Portability</span>
-        <h3>Universal 6-Vendor HAL</h3>
-        <p>A 35-line <code>adapt_shape</code> wrapper snaps batches to power-of-two static buckets for Google TPU &amp; Cerebras WSE while passing dynamic ragged batches natively to NVIDIA, AMD, Metal, and Ampere.</p>
+        <h3>Hardware-Agnostic 6-Vendor Layer</h3>
+        <p>A 20-line <code>adapt_shape</code> helper snaps variable batches to fixed power-of-two buckets for static-graph chips (Google TPU, Cerebras) while passing variable batches natively to NVIDIA, AMD, Apple Metal, and ARM64 CPUs.</p>
       </div>
       <div class="card">
-        <span class="card-tag">Autonomy</span>
-        <h3>3-Level Recursive Self-Healing</h3>
-        <p>Automatically upgrades broken exact-hash caches to Token-LCP Radix slicing (0% → 76.1% reuse), tightens chunks (1024 → 128), and disables negative speculative drafts (<code>γ → 0</code>) live.</p>
+        <span class="card-tag">Self-Evolving Control</span>
+        <h3>Three-Level Closed-Loop Telemetry</h3>
+        <p>Automatically switches to token-level longest-common-prefix (LCP) cache reuse when timestamps break exact hashing (0% → 76.1% reuse) and runs online A/B probes to disable speculative drafting when it hurts decode speed.</p>
       </div>
       <div class="card">
         <span class="card-tag">Unified Scheduling</span>
-        <h3>AR + Non-AR Diffusion Walk Graphs</h3>
-        <p>Step-preemptible denoising ticks (<code>t → t-1</code>) run exclusively in tick slack behind interactive AR decode, paired with an <code>O(1)</code> bump arena that cuts 64-tensor diffusion step allocation by 13.4×.</p>
+        <h3>Autoregressive + Diffusion Co-Scheduling</h3>
+        <p>Step-preemptible diffusion ticks run strictly inside leftover scheduling slack behind interactive text generation, preventing long image or structured-edit jobs from stalling human chat.</p>
       </div>
       <div class="card">
         <span class="card-tag">Analytical Budget</span>
-        <h3>Sub-200 ms Cold-Start Design Budget</h3>
-        <p>Analytical target combining AOT megakernel binaries (~40 ms), daemon-owned pre-registered RDMA slabs (&lt;5 ms), and Layer-0 NVMe streaming (~70 ms) to avoid 15–120 s compilation stalls.</p>
+        <h3>Sub-200 ms Cold-Start Design Target</h3>
+        <p>Analytical budget combining ahead-of-time (AOT) compiled kernels (~40 ms), daemon-owned pre-registered memory slabs (&lt;5 ms), and Layer-0 NVMe streaming (~70 ms) to avoid 15–120 s compilation stalls.</p>
       </div>
       <div class="card">
         <span class="card-tag">Regression Prevention</span>
         <h3>Open vLLM Issue Audit</h3>
-        <p>We audit active <code>vllm-project/vllm</code> issues (RFC #52125, #75177, #33702, #10101, #23347, #41951, #47802) as a structural checklist so BraidServe does not recreate known failure modes.</p>
+        <p>Audits active <code>vllm-project/vllm</code> engineering themes (compilation sleep RFC #52125, role hot-reload RFC #75177, disaggregated transfer roadmap #33702, priority vs. chunked prefill #10101/#23347) so known failure modes are not recreated.</p>
       </div>
     </div>
   </div>
@@ -409,18 +456,18 @@
     <div class="sec-head">
       <span class="sec-eyebrow">Verified Evidence</span>
       <h2>Visual Benchmarks &amp; Architecture Diagrams</h2>
-      <p class="sec-sub">Every figure is generated directly from reproducible Rust, MLX, PyTorch MPS, and roofline JSON logs in <code>bench/</code>.</p>
+      <p class="sec-sub">Every chart is generated directly from reproducible Rust, Apple Metal (MLX), and physical roofline JSON logs in <code>bench/</code>.</p>
     </div>
     <div class="gallery-tabs">
       <button class="g-tab active" data-fig="step">Step Progression</button>
       <button class="g-tab" data-fig="arch">System Architecture</button>
       <button class="g-tab" data-fig="fbarch">Self-Healing Loops</button>
-      <button class="g-tab" data-fig="mlx">Live MLX &amp; 3-Arm Healing</button>
+      <button class="g-tab" data-fig="mlx">Live Metal &amp; 3-Arm Healing</button>
       <button class="g-tab" data-fig="micro">Rust Allocators (61.4×)</button>
-      <button class="g-tab" data-fig="roofline">Coupled 6-Node MoE Roofline</button>
+      <button class="g-tab" data-fig="roofline">6-Node MoE Roofline</button>
     </div>
     <div class="gallery-frame">
-      <img id="galleryImg" src="assets/fig6_step_progression.png" alt="BraidServe figure">
+      <img id="galleryImg" src="assets/fig6_step_progression.png" alt="BraidServe benchmark figure">
     </div>
     <p class="gallery-cap" id="galleryCap"></p>
   </div>
@@ -429,17 +476,20 @@
 <section class="block soft-band" id="docs">
   <div class="container">
     <div class="sec-head">
-      <span class="sec-eyebrow">Docs &amp; Contributor Guides</span>
+      <span class="sec-eyebrow">Docs, Glossary &amp; Guides</span>
       <h2>Build, Benchmark, and Extend BraidServe</h2>
-      <p class="sec-sub">Structured for both human systems engineers and AI coding agents via modular <code>AGENTS.md</code> guides.</p>
+      <p class="sec-sub">Structured for both human systems engineers and coding agents via modular <code>AGENTS.md</code> guides.</p>
     </div>
     <div class="docs-shell">
       <div class="docs-nav">
         <div class="docs-nav-title">Guides</div>
-        <button class="doc-btn active" data-doc="quickstart">Getting Started</button>
-        <button class="doc-btn" data-doc="hal">Universal 6-Vendor HAL</button>
-        <button class="doc-btn" data-doc="contribute">Contributing &amp; PR Gates</button>
-        <button class="doc-btn" data-doc="repro">Reproducing Benchmarks</button>
+        <div class="docs-nav-list">
+          <button class="doc-btn active" data-doc="quickstart">Getting Started</button>
+          <button class="doc-btn" data-doc="glossary">Plain-English Glossary</button>
+          <button class="doc-btn" data-doc="hal">6-Vendor Hardware Layer</button>
+          <button class="doc-btn" data-doc="contribute">Contributing &amp; PR Gates</button>
+          <button class="doc-btn" data-doc="repro">Reproducing Benchmarks</button>
+        </div>
       </div>
       <div class="docs-content" id="docContent"></div>
     </div>
@@ -458,50 +508,65 @@
 </footer>
 
 <script>
+// Mobile navigation toggle
+const menuBtn = document.getElementById("menuBtn");
+const mobileDrawer = document.getElementById("mobileDrawer");
+menuBtn.addEventListener("click", () => {
+  const isOpen = mobileDrawer.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+  menuBtn.textContent = isOpen ? "✕" : "☰";
+});
+mobileDrawer.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    mobileDrawer.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.textContent = "☰";
+  });
+});
+
 const CODE_TABS = {
-  rust: `<span class="cmt">// Lock-free ABA-safe slab allocator + 3-epoch EBR (2,485.8 Mops/s @ 8T)</span>
-<span class="kw">use</span> braidserve_core::allocator::{MagazineSlabPool, BumpArena};
-<span class="kw">use</span> braidserve_core::iep::{ExecutionPlanner, DriftCalibrator};
+  rust: `<span class="cmt">// Lock-free block allocator + monotonic epoch reclamation (2,485.8 Mops/s @ 8T)</span>
+<span class="kw">use</span> braidserve_core::allocator::{SlabAllocator, ThreadMagazine, BumpArena};
 
-<span class="kw">let</span> pool = MagazineSlabPool::<span class="fn">new</span>(<span class="num">4096</span>);
-<span class="kw">let</span> block = pool.<span class="fn">alloc_local</span>(tid).<span class="fn">expect</span>(<span class="str">"O(1) zero-mutex block"</span>);
+<span class="kw">let</span> global = SlabAllocator::<span class="fn">new</span>(<span class="num">4096</span>);
+<span class="kw">let mut</span> mag = ThreadMagazine::<span class="fn">new</span>(&amp;global, <span class="num">64</span>);
+<span class="kw">let</span> block = mag.<span class="fn">alloc</span>().<span class="fn">expect</span>(<span class="str">"O(1) zero-mutex block"</span>);
 
-<span class="cmt">// Defer reuse until 2 global epochs pass RDMA/GPU completion fences</span>
-pool.<span class="fn">retire_ebr</span>(block);
-pool.<span class="fn">advance_epoch</span>();
+<span class="cmt">// Defer reuse until 2 global epochs pass GPU/network completion fences</span>
+mag.<span class="fn">retire_deferred</span>(block);
+global.<span class="fn">advance_epoch</span>();
 
-<span class="cmt">// Non-AR Diffusion scratchpad: 0.42 us/step (13.4x faster than heap)</span>
+<span class="cmt">// Diffusion step scratchpad: 0.42 us/step (13.4x faster than heap)</span>
 <span class="kw">let mut</span> arena = BumpArena::<span class="fn">new</span>(<span class="num">64</span> * <span class="num">4096</span>);
-arena.<span class="fn">reset</span>(); <span class="cmt">// O(1) pointer reset on step fence</span>`,
+arena.<span class="fn">reset</span>();`,
 
-  hal: `<span class="cmt">// Universal Day-0 compatibility across 6 commercial accelerators</span>
-<span class="kw">use</span> braidserve_core::hal::{
-    AcceleratorBackend, HardwareVendor, adapt_shape, negotiate_transport
-};
+  hal: `<span class="cmt">// Hardware Abstraction Layer (HAL) across 6 commercial accelerator profiles</span>
+<span class="kw">use</span> braidserve_core::hal::commercial_hardware_catalog;
 
-<span class="kw">let</span> tpu = HardwareVendor::GoogleTpu.<span class="fn">default_caps</span>();   <span class="cmt">// StaticBucketed</span>
-<span class="kw">let</span> m3  = HardwareVendor::AppleMetal.<span class="fn">default_caps</span>();  <span class="cmt">// DynamicRagged</span>
-<span class="kw">let</span> gb10 = HardwareVendor::NvidiaCuda.<span class="fn">default_caps</span>(); <span class="cmt">// DynamicRagged</span>
+<span class="kw">let</span> catalog = <span class="fn">commercial_hardware_catalog</span>();
+<span class="kw">let</span> tpu = &amp;catalog[<span class="num">0</span>];      <span class="cmt">// Google TPU (static power-of-2 buckets)</span>
+<span class="kw">let</span> cerebras = &amp;catalog[<span class="num">3</span>]; <span class="cmt">// Cerebras WSE (static buckets)</span>
 
-<span class="cmt">// Automatically snaps ragged batches to power-of-2 buckets for TPU/Cerebras</span>
-<span class="kw">let</span> padded = <span class="fn">adapt_shape</span>(<span class="num">19</span>, tpu.shape_mode); <span class="cmt">// -> 32</span>
-<span class="kw">let</span> link = <span class="fn">negotiate_transport</span>(&amp;gb10, &amp;m3);   <span class="cmt">// -> Rdma100GbE / NoiseTcp</span>`,
+<span class="cmt">// Snap variable batch sizes to fixed buckets automatically for TPU/Cerebras</span>
+<span class="kw">let</span> (b, s) = tpu.<span class="fn">adapt_shape</span>(<span class="num">19</span>, <span class="num">1500</span>); <span class="cmt">// -&gt; (32, 2048)</span>
+<span class="cmt">// Negotiate best mutually supported network link (or TCP fallback)</span>
+<span class="kw">let</span> (link, _, _) = tpu.<span class="fn">negotiate_transport</span>(cerebras);`,
 
-  feedback: `<span class="cmt">// Clean 3-arm live Metal self-healing triggers (zero dummy_chunk)</span>
-<span class="cmt">// Req 1: exact_prefix_hit_rate = 0.00 &lt; 0.40</span>
+  feedback: `<span class="cmt">// Clean 3-arm live Apple Metal self-evolving triggers</span>
+<span class="cmt">// Req 1: exact_prefix_hit_rate = 0.00 &lt; 0.40 (changing timestamps)</span>
 controller.<span class="fn">apply</span>(Action::<span class="fn">EnableTokenLcpPrefixTrim</span>);
-<span class="cmt">// -&gt; Fuzzy-footer reuse: 0.0% -&gt; 76.1% | Agent p50 TTFT: 22.7x faster (3B)</span>
+<span class="cmt">// -&gt; Partial prefix reuse: 0.0% -&gt; 76.1% | Agent latency: 22.7x faster (3B)</span>
 
-<span class="cmt">// Req 5: pure post-TTFT decode A/B probe detects spec (37.6) &lt; base (73.9 tok/s)</span>
+<span class="cmt">// Req 5: pure decode A/B probe detects 0.5B draft (37.6) &lt; base (73.9 tok/s)</span>
 controller.<span class="fn">apply</span>(Action::<span class="fn">SetSpeculativeGamma</span>(<span class="num">0</span>));
 <span class="cmt">// -&gt; Pure decode +1.97x | Wall recovery: 3.30x (69.8s -&gt; 21.1s, 73.2% of Oracle)</span>`,
 
-  make: `<span class="cmt"># Clone and verify all 31 concurrency, 6-vendor HAL &amp; WAL proofs</span>
+  make: `<span class="cmt"># Clone and verify all 31 concurrency, security, WAL &amp; HAL tests</span>
 git clone https://github.com/shaginhekvs/braidserve.git
 cd braidserve
 
-<span class="fn">make</span> test      <span class="cmt"># 31/31 tests across allocator, HAL, IEP, scheduler, WAL, sim</span>
-<span class="fn">make</span> bench     <span class="cmt"># Apple M1 Pro / multi-core Rust microbenchmarks</span>
+<span class="fn">make</span> test      <span class="cmt"># 31/31 tests across all 6 core Rust modules</span>
+<span class="fn">make</span> bench     <span class="cmt"># Multi-core Rust allocator &amp; scheduler microbenchmarks</span>
 <span class="fn">make</span> coverage  <span class="cmt"># LLVM source-based coverage (100.00% lines &amp; functions)</span>
 <span class="fn">make</span> paper     <span class="cmt"># Recompile paper/braidserve_paper.pdf via tectonic</span>`
 };
@@ -509,60 +574,77 @@ cd braidserve
 const FIGURES = {
   step: {
     src: "assets/fig6_step_progression.png",
-    cap: "Figure 6: (a) Modeled coupled 6-node MoE roofline progression (38.1× 64-user p50 TTFT, 5.65× fleet throughput); (b) directly measured per-request cumulative wall-clock speedup on Apple M1 Pro Metal showing Self-Healing converging toward the hand-tuned Static Oracle."
+    cap: "Figure 6: (a) Modeled 6-machine Mixture-of-Experts roofline progression (38.1× faster 64-user time to first token, 5.65× fleet throughput); (b) directly measured per-request wall-clock speedup on an Apple M1 Pro showing self-evolving feedback converging toward a hand-tuned oracle."
   },
   arch: {
     src: "assets/fig1_architecture.png",
-    cap: "Figure 1: BraidServe's six-stage architecture unifying independently scaled multimodal encoders, a lock-free Rust IEP control plane, daemon-owned slab/WAL management, and a hardware-agnostic 6-vendor HAL contract."
+    cap: "Figure 1: BraidServe's six-stage architecture unifying independent multimodal encoders, a lock-free Rust control plane, daemon-owned slab/WAL management, and a hardware-agnostic 6-vendor layer."
   },
   fbarch: {
     src: "assets/fig_feedback_architecture.png",
-    cap: "Figure 2: Three nested recursive self-healing loops (Inner ms execution, Middle s process/fabric, Outer s–min meta-control) closed over a single telemetry and CRC32 WAL substrate."
+    cap: "Figure 2: Three nested self-healing loops (millisecond execution tuning, second-scale crash/link recovery, and minute-scale pool reshaping) sharing one telemetry and checksummed write-ahead log substrate."
   },
   mlx: {
     src: "assets/fig4_m1pro_gpu_bench.png",
-    cap: "Figure 4: Live Apple M1 Pro pre-trained Qwen2.5 benchmarks—(a) vs. official mlx_lm.server (0.31.3, N=3, mean ± SD: 86.6× mean / 119.1× p50 chat TTFT, 5.80× prefix burst), (b) clean 3-arm self-healing recovery (3.03×–3.30× vs. cold static, 73–79% of tuned oracle), (c) fuzzy-footer agent p50 TTFT (16.5×–22.7×)."
+    cap: "Figure 4: Live Apple M1 Pro pre-trained Qwen2.5 benchmarks—(a) vs. official mlx_lm.server (3 trials, mean ± SD: 86.6× mean / 119.1× median faster chat start, 5.80× faster 16-agent burst), (b) 3-arm self-evolving recovery (3.03×–3.30× vs. cold static, 73–79% of oracle), (c) agent time to first token (16.5×–22.7×)."
   },
   micro: {
     src: "assets/fig2_microbenchmarks.png",
-    cap: "Figure 3: Measured Rust control-plane primitives on Apple M1 Pro—61.4× 8-thread magazine slab throughput (2,485.8 Mops/s), 13.4× diffusion bump arena (0.42 µs/step), and 17.8× single-user fast-path bypass (4.3 ns/tick)."
+    cap: "Figure 3: Measured Rust control-plane primitives on Apple M1 Pro—61.4× 8-thread per-thread block cache throughput (2,485.8 Mops/s), 13.4× diffusion bump arena (0.42 µs/step), and 17.8× single-user fast-path bypass (4.3 ns/tick)."
   },
   roofline: {
     src: "assets/fig3_serving_roofline.png",
-    cap: "Figure 5: Coupled physical MoE roofline model (5.65× strictly below the 3,203 tok/s MoE ceiling), algebraic proof of per-node HPO necessity (M1 Max −12.1% at γ=4 vs. M3 Ultra +7.0%), and separated Cached Migration vs. Live P→D Handoff latency."
+    cap: "Figure 5: Coupled physical Mixture-of-Experts roofline model (5.65× strictly below the 3,203 tok/s hardware ceiling), algebraic proof of why per-machine speculative tuning is needed (M1 Max degrades −12.1% at depth 4 while M3 Ultra gains +7.0%), and separated cached migration vs. live handoff latency."
   }
 };
 
 const DOCS = {
   quickstart: `<h3>Getting Started</h3>
-    <p><code>braidserve-core</code> is a zero-dependency-bloat Rust control plane tested across all 6 core modules with 31 automated proofs and 100.00% LLVM line &amp; function coverage.</p>
+    <p><code>braidserve-core</code> is a zero-dependency-bloat Rust control plane verified across all 6 core modules with 31 automated unit, concurrency, security, and crash-recovery tests at 100.00% LLVM line and function coverage.</p>
     <h4>Prerequisites</h4>
-    <ul><li>Rust toolchain (<code>cargo</code> / <code>rustc</code> 1.80+)</li><li>Optional: Python 3.11+ with <code>matplotlib</code>, <code>torch</code> (MPS/CUDA), or <code>mlx-lm</code> for GPU benchmarks</li><li>Optional: <code>tectonic</code> and <code>rsvg-convert</code> to rebuild the research paper PDF</li></ul>
+    <ul><li>Rust toolchain (<code>cargo</code> / <code>rustc</code> 1.80+)</li><li>Optional: Python 3.11+ with <code>matplotlib</code> and <code>mlx-lm</code> for Apple Metal benchmarks</li><li>Optional: <code>tectonic</code> and <code>rsvg-convert</code> to rebuild the research paper PDF</li></ul>
     <h4>Build &amp; Verify</h4>
-    <pre><code>make test       # Run all 31 concurrency, HAL, IEP, scheduler, WAL &amp; sim proofs
+    <pre><code>make test       # Run all 31 concurrency, security, HAL, WAL &amp; planner tests
 make bench      # Run release-mode Rust allocator &amp; scheduler microbenchmarks
 make paper      # Compile paper/braidserve_paper.pdf (zero overfull hboxes)</code></pre>`,
 
-  hal: `<h3>Universal 6-Vendor Hardware HAL</h3>
-    <p>Every commercial accelerator implements one minimal <code>AcceleratorBackend</code> trait in <code>crates/braidserve-core/src/hal.rs</code>, advertising self-describing <code>HardwareCaps</code>:</p>
-    <table class="hal-table">
-      <thead><tr><th>Hardware Family</th><th>Memory Model</th><th>Shape Mode</th><th>Native Fabric</th><th>Optional Native Upgrade</th></tr></thead>
-      <tbody>
-        <tr><td>Google TPU v5e/v6e</td><td>Discrete HBM</td><td>Static Bucketed</td><td>ICI / DCN / RDMA</td><td>XLA-AOT Megakernel</td></tr>
-        <tr><td>NVIDIA Blackwell / GB10</td><td>Discrete / UMA</td><td>Dynamic Ragged</td><td>NVLink / NIXL RoCE</td><td>CUDA .cubin MPK + GDS</td></tr>
-        <tr><td>AMD MI300X / Ryzen AI</td><td>Discrete / UMA</td><td>Dynamic Ragged</td><td>xGMI / RoCEv2</td><td>HIP .hsaco Megakernel</td></tr>
-        <tr><td>Cerebras CS-3 (WSE-3)</td><td>Wafer SRAM</td><td>Static Bucketed</td><td>SwarmX / MemoryX</td><td>CSL Wafer-Streaming VM</td></tr>
-        <tr><td>Apple Silicon (M1–M6)</td><td>Unified UMA</td><td>Dynamic Ragged</td><td>TB5 RDMA (JACCL)</td><td>Metal .metallib + IOSurface</td></tr>
-        <tr><td>AmpereOne / ARM64 CPU</td><td>Unified NUMA</td><td>Dynamic Ragged</td><td>RoCEv2 / TCP</td><td>SVE/AVX-512 INT4 Kernel</td></tr>
-      </tbody>
-    </table>`,
-
-  contribute: `<h3>Contributing &amp; Mandatory Pre-PR Gates</h3>
-    <p>BraidServe welcomes new hardware backends, AOT megakernel adapters, Walk-Graph schedulers, and live multi-node benchmarks. Read <code>AGENTS.md</code> and <code>CONTRIBUTING.md</code> before opening a PR.</p>
-    <h4>Pre-PR Verification Checklist</h4>
+  glossary: `<h3>Plain-English Glossary</h3>
+    <p>Every acronym used in the paper and codebase, explained plainly:</p>
     <ul>
-      <li><code>make test</code> passes 100% (0 failures across unit, concurrency, HAL, WAL, and adversarial tests).</li>
-      <li>Core Rust modules (<code>allocator</code>, <code>hal</code>, <code>iep</code>, <code>scheduler</code>, <code>sim</code>, <code>wal</code>) maintain ≥98% LLVM line/function coverage.</li>
+      <li><strong>TTFT (Time to First Token):</strong> How long a user waits from sending a prompt until the first generated word appears.</li>
+      <li><strong>Prefill vs. Decode (P/D):</strong> Reading the input prompt in parallel (prefill, compute-heavy) versus generating output one token at a time (decode, memory-bandwidth-heavy).</li>
+      <li><strong>KV Cache (Key-Value Cache):</strong> Saved attention state from earlier tokens so the model does not have to re-read the whole prompt on every generated word.</li>
+      <li><strong>MoE (Mixture-of-Experts):</strong> A model architecture where each token activates only a subset of specialist sub-networks ("experts").</li>
+      <li><strong>Speculative Decoding &amp; Draft Depth (γ):</strong> Using a tiny helper model to guess γ tokens ahead so the main model can verify them in one step—helpful when memory-bound, harmful if the chip is compute-bound or the helper model is too large.</li>
+      <li><strong>LCP (Longest-Common-Prefix) Reuse:</strong> Reusing the shared beginning of a cached prompt even when trailing metadata (like timestamps or git commits) changes.</li>
+      <li><strong>WAL (Write-Ahead Log) &amp; CRC32:</strong> Writing each token to disk with a checksum before delivering it, so crashes never produce duplicate or corrupted output.</li>
+      <li><strong>HAL (Hardware Abstraction Layer):</strong> One uniform software interface that lets the control plane describe and schedule across different chip vendors (NVIDIA, AMD, Google TPU, Cerebras, Apple Silicon, ARM64).</li>
+      <li><strong>EBR (Epoch-Based Reclamation):</strong> Waiting until all in-flight GPU or network reads from an older epoch finish before reusing a freed memory block.</li>
+      <li><strong>RDMA (Remote Direct Memory Access):</strong> Streaming cached attention memory directly between machines over high-speed links without bogging down host CPUs.</li>
+    </ul>`,
+
+  hal: `<h3>Hardware-Agnostic 6-Vendor Layer</h3>
+    <p>Every commercial accelerator implements one minimal <code>AcceleratorBackend</code> trait in <code>crates/braidserve-core/src/hal.rs</code>, advertising self-describing <code>HardwareCaps</code>:</p>
+    <div class="table-scroll">
+    <table class="hal-table">
+      <thead><tr><th>Hardware Family</th><th>Memory Model</th><th>Shape Mode</th><th>Native Link</th><th>Validation Status</th></tr></thead>
+      <tbody>
+        <tr><td>Google TPU v5e/v6e</td><td>Discrete HBM</td><td>Static Buckets</td><td>ICI (TpuIci)</td><td>HAL Unit-Tested</td></tr>
+        <tr><td>NVIDIA Blackwell / GB10</td><td>Discrete / Unified</td><td>Dynamic Ragged</td><td>NVLink / RoCE</td><td>HAL + Roofline</td></tr>
+        <tr><td>AMD MI300X / Ryzen AI</td><td>Discrete / Unified</td><td>Dynamic Ragged</td><td>xGMI / RoCEv2</td><td>HAL Unit-Tested</td></tr>
+        <tr><td>Cerebras CS-3 (WSE-3)</td><td>Wafer SRAM</td><td>Static Buckets</td><td>SwarmX</td><td>HAL Unit-Tested</td></tr>
+        <tr><td>Apple Silicon (M1–M6)</td><td>Unified Memory</td><td>Dynamic Ragged</td><td>TB5 RDMA (JACCL)</td><td><strong>Live-Tested (M1 Pro)</strong></td></tr>
+        <tr><td>AmpereOne / ARM64 CPU</td><td>Unified NUMA</td><td>Dynamic Ragged</td><td>RoCEv2 / TCP</td><td>HAL Unit-Tested</td></tr>
+      </tbody>
+    </table>
+    </div>`,
+
+  contribute: `<h3>Contributing &amp; Pre-PR Verification Gates</h3>
+    <p>BraidServe welcomes new hardware backends, compiled kernel adapters, scheduling policies, and live multi-node benchmarks. Read <code>AGENTS.md</code> and <code>CONTRIBUTING.md</code> before opening a pull request.</p>
+    <h4>Mandatory Pre-PR Checklist</h4>
+    <ul>
+      <li><code>make test</code> passes 100% (31/31 tests, 0 compiler warnings).</li>
+      <li>Core Rust modules maintain ≥98% LLVM line and function coverage.</li>
       <li>New hardware adapters implement <code>AcceleratorBackend</code> without adding vendor-specific <code>#[cfg]</code> branches inside <code>iep.rs</code> or <code>scheduler.rs</code>.</li>
       <li>Paper numbers are never hand-edited: regenerate figures from raw JSON logs in <code>bench/</code> and keep <code>paper/claims.json</code> in sync.</li>
     </ul>`,
@@ -570,18 +652,16 @@ make paper      # Compile paper/braidserve_paper.pdf (zero overfull hboxes)</cod
   repro: `<h3>Reproducing Benchmarks &amp; Figures</h3>
     <p>All benchmark logs are committed under <code>bench/</code> alongside their generator scripts:</p>
     <ul>
-      <li><code>bench/braidserve_bench.json</code> — Rust 8T magazine slab (61.4×), bump arena (13.4×), 1-user fast-path (17.8×).</li>
-      <li><code>bench/head_to_head_mlx_results.json</code> — Live HTTP/SSE vs. official <code>mlx_lm.server</code> (N=3: 86.6× mean / 119.1× p50 chat TTFT, 5.80× prefix burst).</li>
-      <li><code>bench/feedback_loop_e2e_results.json</code> — Clean 3-arm live Metal self-healing recovery with per-request logs (3.03×–3.30× recovery vs. cold static, 73–79% of tuned oracle).</li>
-      <li><code>bench/perf_report.json</code> — Coupled 6-node MoE physical roofline model (5.65× fleet throughput, 38.1× 64-user p50 TTFT, strictly below 3,203 tok/s ceiling).</li>
+      <li><code>bench/braidserve_bench.json</code> — Rust 8-thread per-thread block cache (61.4×), diffusion bump arena (13.4×), single-user fast path (17.8×).</li>
+      <li><code>bench/head_to_head_mlx_results.json</code> — Live HTTP/SSE vs. official <code>mlx_lm.server</code> (3 trials: 86.6× mean / 119.1× median faster chat start, 5.80× faster prefix burst).</li>
+      <li><code>bench/feedback_loop_e2e_results.json</code> — Clean 3-arm live Metal self-evolving recovery with per-request logs (3.03×–3.30× recovery vs. cold static, 73–79% of hand-tuned oracle).</li>
+      <li><code>bench/perf_report.json</code> — Coupled 6-node Mixture-of-Experts physical roofline model (5.65× fleet throughput, 38.1× faster 64-user time to first token, strictly below 3,203 tok/s ceiling).</li>
     </ul>`
 };
 
 // Wire Code Tabs
-let currentTab = "rust";
 const codeDisplay = document.getElementById("codeDisplay");
 function renderCode(tab) {
-  currentTab = tab;
   codeDisplay.innerHTML = CODE_TABS[tab];
   document.querySelectorAll(".code-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
 }
