@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 455" width="1160" height="455">
+
+  <defs>
+    <filter id="softShadow" x="-8%" y="-10%" width="120%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+    <linearGradient id="gIndigo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#FB7185"/>
+    </linearGradient>
+    <linearGradient id="gMint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="gAmber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Helvetica Neue", "Inter", "SF Pro Display", Arial, sans-serif; }
+    .col-hdr { font-size: 11.5px; font-weight: 600; fill: #64748B; letter-spacing: 0.03em; }
+    .card-title { font-size: 12.5px; font-weight: 700; fill: #0F172A; }
+    .card-sub { font-size: 10.5px; fill: #475569; }
+    .pill { font-size: 9.2px; font-weight: 700; letter-spacing: 0.02em; }
+    .tok-lbl { font-size: 11px; font-weight: 600; fill: #334155; }
+    .tok-sub { font-size: 9.5px; fill: #64748B; }
+    .flow-lbl { font-size: 9.5px; font-weight: 600; }
+    .out-val { font-size: 10.5px; font-weight: 700; fill: #0F172A; }
+  </style>
+
+<rect width="1160" height="455" fill="#FFFFFF"/>
+<text x="18"  y="26" class="col-hdr">1 · Mixed Ingress</text>
+<text x="198" y="26" class="col-hdr">2 · Multimodal E-Pool</text>
+<text x="422" y="26" class="col-hdr">3 · Rust Control Plane &amp; IEP</text>
+<text x="722" y="26" class="col-hdr">4 · Universal 6-Vendor HAL</text>
+<text x="1028" y="26" class="col-hdr">5 · Durable Output</text>
+<path d="M 152,82 C 235,34 335,34 422,82 L 422,96 C 335,48 235,48 152,96 Z" fill="url(#gBlue)" fill-opacity="0.26"/>
+<text x="288" y="47" text-anchor="middle" class="flow-lbl" fill="#2563EB">1-User Fast-Path Bypass (4.3 ns)</text>
+<path d="M 152,134 C 175.0,134 175.0,108 198,108 L 198,134 C 175.0,134 175.0,162 152,162 Z" fill="url(#gIndigo)" fill-opacity="0.26"/>
+<path d="M 152,204 C 175.0,204 175.0,140 198,140 L 198,168 C 175.0,168 175.0,232 152,232 Z" fill="url(#gRose)" fill-opacity="0.28"/>
+<path d="M 152,276 C 175.0,276 175.0,174 198,174 L 198,196 C 175.0,196 175.0,304 152,304 Z" fill="url(#gMint)" fill-opacity="0.26"/>
+<path d="M 368,104 C 395.0,104 395.0,104 422,104 L 422,198 C 395.0,198 395.0,196 368,196 Z" fill="url(#gIndigo)" fill-opacity="0.22"/>
+<text x="395" y="96" text-anchor="middle" class="flow-lbl" fill="#4F46E5">HMAC</text>
+<text x="395" y="108" text-anchor="middle" class="flow-lbl" fill="#4F46E5">Claims</text>
+<rect x="520" y="246" width="54" height="58" fill="url(#gAmber)" fill-opacity="0.22"/>
+<text x="582" y="278" class="flow-lbl" fill="#B45309">SHM Rings · fsync WAL</text>
+<path d="M 666,92 C 694.0,92 694.0,74 722,74 L 722,124 C 694.0,124 694.0,136 666,136 Z" fill="url(#gViolet)" fill-opacity="0.26"/>
+<path d="M 666,144 C 694.0,144 694.0,192 722,192 L 722,242 C 694.0,242 694.0,192 666,192 Z" fill="url(#gMint)" fill-opacity="0.28"/>
+<path d="M 666,198 C 694.0,198 694.0,326 722,326 L 722,366 C 694.0,366 694.0,236 666,236 Z" fill="url(#gBlue)" fill-opacity="0.24"/>
+<path d="M 855,152 C 855,174 855,174 855,188" stroke="#7C3AED" stroke-width="2.2" fill="none" marker-end="url(#arrViolet)"/>
+<rect x="752" y="159" width="212" height="19" rx="9.5" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+<text x="858" y="172" text-anchor="middle" class="pill" fill="#6D28D9">TB5 JACCL / 100GbE NIXL · 0.7–2.2 ms</text>
+<path d="M 972,200 C 1000.0,200 1000.0,102 1028,102 L 1028,146 C 1000.0,146 1000.0,260 972,260 Z" fill="url(#gMint)" fill-opacity="0.26"/>
+<path d="M 972,224 C 1000.0,224 1000.0,174 1028,174 L 1028,212 C 1000.0,212 1000.0,274 972,274 Z" fill="url(#gBlue)" fill-opacity="0.22"/>
+<path d="M 972,336 C 1000.0,336 1000.0,246 1028,246 L 1028,284 C 1000.0,284 1000.0,382 972,382 Z" fill="url(#gIndigo)" fill-opacity="0.22"/>
+<rect x="18" y="72" width="134" height="44" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#softShadow)"/>
+<rect x="145" y="78" width="7" height="32" rx="3.5" fill="#2563EB" fill-opacity="0.85"/>
+<text x="28" y="91" class="tok-lbl">Interactive Chat</text>
+<text x="28" y="106" class="tok-sub">QoS 0 · human</text>
+<rect x="18" y="134" width="134" height="44" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#softShadow)"/>
+<rect x="145" y="140" width="7" height="32" rx="3.5" fill="#4F46E5" fill-opacity="0.85"/>
+<text x="28" y="153" class="tok-lbl">Fuzzy Agents</text>
+<text x="28" y="168" class="tok-sub">QoS 2 · 2k+ ctx</text>
+<rect x="18" y="204" width="134" height="44" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#softShadow)"/>
+<rect x="145" y="210" width="7" height="32" rx="3.5" fill="#DB2777" fill-opacity="0.85"/>
+<text x="28" y="223" class="tok-lbl">Vision / Audio</text>
+<text x="28" y="238" class="tok-sub">images · speech</text>
+<rect x="18" y="276" width="134" height="44" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#softShadow)"/>
+<rect x="145" y="282" width="7" height="32" rx="3.5" fill="#059669" fill-opacity="0.85"/>
+<text x="28" y="295" class="tok-lbl">Non-AR Diffusion</text>
+<text x="28" y="310" class="tok-sub">dLLM · DiT steps</text>
+<rect x="205.0" y="93.0" width="170" height="132" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.35"/>
+<rect x="201.5" y="89.5" width="170" height="132" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.53"/>
+<rect x="198" y="86" width="170" height="132" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.1" filter="url(#softShadow)"/>
+<rect x="198" y="96" width="4.5" height="112" rx="2.2" fill="#DB2777"/>
+<text x="213" y="109" class="card-title">Encoder Pool</text>
+<rect x="304.1" y="96" width="53.9" height="17" rx="8.5" fill="#DB2777" fill-opacity="0.12"/>
+<text x="331.05" y="107.5" text-anchor="middle" class="pill" fill="#DB2777">E-STAGE</text>
+<text x="213" y="127" class="card-sub">Stateless Tokenizers</text>
+<text x="213" y="142.5" class="card-sub">ViT / Whisper Encoders</text>
+<text x="213" y="158.0" class="card-sub">Pre-decode Bomb Caps</text>
+<text x="213" y="173.5" class="card-sub">Zero RDMA rkey access</text>
+<text x="213" y="189.0" class="card-sub">TTL Lease Quota Pool</text>
+<rect x="422" y="68" width="244" height="178" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.1" filter="url(#softShadow)"/>
+<rect x="422" y="78" width="4.5" height="158" rx="2.2" fill="#0D9488"/>
+<text x="437" y="91" class="card-title">Rust Control Plane &amp; IEP</text>
+<rect x="596.4" y="78" width="59.6" height="17" rx="8.5" fill="#0D9488" fill-opacity="0.12"/>
+<text x="626.2" y="89.5" text-anchor="middle" class="pill" fill="#0D9488">ZERO-GIL</text>
+<text x="437" y="109" class="card-sub">7-Tuple Walk-Graph Planner</text>
+<text x="437" y="124.5" class="card-sub">Bounded Flow Gate + Drain</text>
+<text x="437" y="140.0" class="card-sub">Online EWMA Drift Calibrator</text>
+<text x="437" y="155.5" class="card-sub">Closed-Loop Feedback HPO</text>
+<text x="437" y="171.0" class="card-sub">Unified AR + Diffusion Ticks</text>
+<text x="437" y="186.5" class="card-sub">BLIS Simulator · DecisionTrace</text>
+<rect x="422" y="304" width="244" height="126" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.1" filter="url(#softShadow)"/>
+<rect x="422" y="314" width="4.5" height="106" rx="2.2" fill="#D97706"/>
+<text x="437" y="327" class="card-title">Daemon Slab &amp; ARIES WAL</text>
+<rect x="602.1" y="314" width="53.9" height="17" rx="8.5" fill="#D97706" fill-opacity="0.12"/>
+<text x="629.05" y="325.5" text-anchor="middle" class="pill" fill="#D97706">DURABLE</text>
+<text x="437" y="345" class="card-sub">Lock-Free Magazine Slab (61.4×)</text>
+<text x="437" y="360.5" class="card-sub">3-Epoch EBR (0 RDMA UAF)</text>
+<text x="437" y="376.0" class="card-sub">O(1) Diffusion Bump Arena (13.4×)</text>
+<text x="437" y="391.5" class="card-sub">fsync Token Log · Poison Cap</text>
+<rect x="732.5" y="68.5" width="244" height="94" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.35"/>
+<rect x="729.0" y="65.0" width="244" height="94" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.53"/>
+<rect x="725.5" y="61.5" width="244" height="94" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.71"/>
+<rect x="722" y="58" width="244" height="94" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.1" filter="url(#softShadow)"/>
+<rect x="722" y="68" width="4.5" height="74" rx="2.2" fill="#7C3AED"/>
+<text x="737" y="81" class="card-title">Prefill Specialists (HAL)</text>
+<rect x="902.1" y="68" width="53.9" height="17" rx="8.5" fill="#7C3AED" fill-opacity="0.12"/>
+<text x="929.05" y="79.5" text-anchor="middle" class="pill" fill="#7C3AED">COMPUTE</text>
+<text x="737" y="99" class="card-sub">NVIDIA GB10 · AMD MI300X · TPU</text>
+<text x="737" y="114.5" class="card-sub">Static-Bucket (XLA) &amp; Ragged</text>
+<text x="737" y="130.0" class="card-sub">Day-0 Tier-0 → AOT Megakernel</text>
+<rect x="732.5" y="198.5" width="244" height="102" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.35"/>
+<rect x="729.0" y="195.0" width="244" height="102" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.53"/>
+<rect x="725.5" y="191.5" width="244" height="102" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.71"/>
+<rect x="722" y="188" width="244" height="102" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.1" filter="url(#softShadow)"/>
+<rect x="722" y="198" width="4.5" height="82" rx="2.2" fill="#059669"/>
+<text x="737" y="211" class="card-title">Decode Specialists (HAL)</text>
+<rect x="890.7" y="198" width="65.30000000000001" height="17" rx="8.5" fill="#059669" fill-opacity="0.12"/>
+<text x="923.35" y="209.5" text-anchor="middle" class="pill" fill="#059669">BANDWIDTH</text>
+<text x="737" y="229" class="card-sub">Apple Metal · Cerebras · Ampere</text>
+<text x="737" y="244.5" class="card-sub">Adaptive Spec-Dec · NanoFlow</text>
+<text x="737" y="260.0" class="card-sub">4-Tier KV (SRAM→UMA→NVMe)</text>
+<rect x="729.0" y="323.0" width="244" height="88" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.35"/>
+<rect x="725.5" y="319.5" width="244" height="88" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" opacity="0.53"/>
+<rect x="722" y="316" width="244" height="88" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.1" filter="url(#softShadow)"/>
+<rect x="722" y="326" width="4.5" height="68" rx="2.2" fill="#2563EB"/>
+<text x="737" y="339" class="card-title">Non-AR Diffusion Lanes</text>
+<rect x="913.5" y="326" width="42.5" height="17" rx="8.5" fill="#2563EB" fill-opacity="0.12"/>
+<text x="934.75" y="337.5" text-anchor="middle" class="pill" fill="#2563EB">SLACK</text>
+<text x="737" y="357" class="card-sub">dLLM / DiT Step-Preempt (t→t−1)</text>
+<text x="737" y="372.5" class="card-sub">CFG Batch · O(1) Bump Scratch</text>
+<text x="1028" y="114" class="out-val">119.1× TTFT</text>
+<rect x="1028" y="120" width="114" height="7" rx="3.5" fill="#F1F5F9"/>
+<rect x="1028" y="120" width="98" height="7" rx="3.5" fill="#0D9488" fill-opacity="0.82"/>
+<text x="1028" y="141" class="tok-sub">vs mlx_lm.server</text>
+<text x="1028" y="186" class="out-val">10.2× Fleet</text>
+<rect x="1028" y="192" width="114" height="7" rx="3.5" fill="#F1F5F9"/>
+<rect x="1028" y="192" width="82" height="7" rx="3.5" fill="#2563EB" fill-opacity="0.82"/>
+<text x="1028" y="213" class="tok-sub">4,862 tok/s (65% ceil)</text>
+<text x="1028" y="258" class="out-val">0 Duplicates</text>
+<rect x="1028" y="264" width="114" height="7" rx="3.5" fill="#F1F5F9"/>
+<rect x="1028" y="264" width="66" height="7" rx="3.5" fill="#4F46E5" fill-opacity="0.82"/>
+<text x="1028" y="285" class="tok-sub">ARIES WAL fsync</text>
+<text x="1028" y="330" class="out-val">100% Cover</text>
+<rect x="1028" y="336" width="114" height="7" rx="3.5" fill="#F1F5F9"/>
+<rect x="1028" y="336" width="54" height="7" rx="3.5" fill="#059669" fill-opacity="0.82"/>
+<text x="1028" y="357" class="tok-sub">1,090/1,090 lines</text>
+</svg>

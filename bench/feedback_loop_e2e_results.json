@@ -1,0 +1,110 @@
+{
+  "hardware": "Apple M1 Pro (16 GB UMA, Metal GPU, mlx-lm 0.31.3)",
+  "trace_size_per_model": 16,
+  "models": [
+    {
+      "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+      "feedback_off": {
+        "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+        "feedback_enabled": false,
+        "requests_total": 16,
+        "e2e_passed": 16,
+        "total_wall_ms": 38313.8,
+        "effective_total_tok_s": 855.1,
+        "interactive_ttft_p50_ms": 1029.9,
+        "interactive_ttft_last_ms": 1021.5,
+        "agent_ttft_p50_ms": 2886.6,
+        "prefix_reuse_pct": 0.0,
+        "final_chunk_size": 1024,
+        "final_spec_gamma": 4,
+        "feedback_events": []
+      },
+      "feedback_on": {
+        "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+        "feedback_enabled": true,
+        "requests_total": 16,
+        "e2e_passed": 16,
+        "total_wall_ms": 12876.5,
+        "effective_total_tok_s": 2544.4,
+        "interactive_ttft_p50_ms": 262.6,
+        "interactive_ttft_last_ms": 259.6,
+        "agent_ttft_p50_ms": 184.3,
+        "prefix_reuse_pct": 76.1,
+        "final_chunk_size": 128,
+        "final_spec_gamma": 0,
+        "feedback_events": [
+          {
+            "req_id": 1,
+            "signal": "exact_prefix_hit_rate=0.00 < 0.40",
+            "action": "ENABLE_TOKEN_LCP_RADIX_CACHE_AND_TRIM"
+          },
+          {
+            "req_id": 3,
+            "signal": "interactive_ttft_ewma=1022.0ms > 220ms",
+            "action": "TIGHTEN_CHUNK_SIZE_1024_TO_128"
+          },
+          {
+            "req_id": 5,
+            "signal": "spec_tok_s=43.0 < base_tok_s=86.2",
+            "action": "DISABLE_HEAVY_DRAFT_GAMMA_TO_0"
+          }
+        ]
+      },
+      "wall_speedup_x": 2.98,
+      "interactive_ttft_speedup_x": 3.92,
+      "agent_ttft_speedup_x": 15.66
+    },
+    {
+      "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "feedback_off": {
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "feedback_enabled": false,
+        "requests_total": 16,
+        "e2e_passed": 16,
+        "total_wall_ms": 76229.9,
+        "effective_total_tok_s": 429.8,
+        "interactive_ttft_p50_ms": 2039.2,
+        "interactive_ttft_last_ms": 2045.5,
+        "agent_ttft_p50_ms": 6127.6,
+        "prefix_reuse_pct": 0.0,
+        "final_chunk_size": 1024,
+        "final_spec_gamma": 4,
+        "feedback_events": []
+      },
+      "feedback_on": {
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "feedback_enabled": true,
+        "requests_total": 16,
+        "e2e_passed": 16,
+        "total_wall_ms": 25097.2,
+        "effective_total_tok_s": 1305.4,
+        "interactive_ttft_p50_ms": 467.9,
+        "interactive_ttft_last_ms": 490.0,
+        "agent_ttft_p50_ms": 270.2,
+        "prefix_reuse_pct": 76.1,
+        "final_chunk_size": 128,
+        "final_spec_gamma": 0,
+        "feedback_events": [
+          {
+            "req_id": 1,
+            "signal": "exact_prefix_hit_rate=0.00 < 0.40",
+            "action": "ENABLE_TOKEN_LCP_RADIX_CACHE_AND_TRIM"
+          },
+          {
+            "req_id": 3,
+            "signal": "interactive_ttft_ewma=2088.9ms > 220ms",
+            "action": "TIGHTEN_CHUNK_SIZE_1024_TO_128"
+          },
+          {
+            "req_id": 5,
+            "signal": "spec_tok_s=24.4 < base_tok_s=56.7",
+            "action": "DISABLE_HEAVY_DRAFT_GAMMA_TO_0"
+          }
+        ]
+      },
+      "wall_speedup_x": 3.04,
+      "interactive_ttft_speedup_x": 4.36,
+      "agent_ttft_speedup_x": 22.68
+    }
+  ]
+}

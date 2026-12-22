@@ -1,0 +1,90 @@
+{
+  "manuscript": "BraidServe: A Recursive Self-Healing, Lock-Free Control Plane for Unified Autoregressive, Diffusion, and Multimodal Inference",
+  "author": "Keshav Singh",
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Lock-free per-thread magazine slab allocator achieves 2,485.76 Mops/s vs 40.48 Mops/s for a global mutex pool at 8 threads (61.40x speedup).",
+      "status": "measured_local",
+      "source": "../scratch/braidserve_bench.json"
+    },
+    {
+      "id": "C2",
+      "statement": "O(1) diffusion BumpArena cuts 64-tensor step allocation latency from 5.651 us to 0.421 us (13.4x speedup).",
+      "status": "measured_local",
+      "source": "../scratch/braidserve_bench.json"
+    },
+    {
+      "id": "C3",
+      "statement": "Single-user interactive fast-path bypass lowers control-plane tick latency from 76.5 ns to 4.3 ns (17.9x reduction).",
+      "status": "measured_local",
+      "source": "../scratch/braidserve_bench.json"
+    },
+    {
+      "id": "C4",
+      "statement": "14/14 concurrency, 6-vendor HAL compatibility (TPU, NVIDIA, AMD, Cerebras, Metal, Ampere), EBR RDMA-safety, WAL crash-recovery, poison-pill quarantine, HMAC claim-check, drift calibrator, flow-gate drain, BLIS simulator, and AR+Diffusion scheduling proofs pass.",
+      "status": "verified_tests",
+      "source": "../braidserve_core/src/lib.rs"
+    },
+    {
+      "id": "C5",
+      "statement": "6-machine heterogeneous fleet projects 10.21x throughput (476 -> 4,862 tok/s, 65% of 7,455.7 tok/s decode roofline) and 15.85x p50 TTFT reduction (6.90 s -> 0.44 s).",
+      "status": "modeled_roofline",
+      "source": "../scratch/perf_report.json"
+    },
+    {
+      "id": "C6",
+      "statement": "Live Apple M1 Pro MPS GPU (125.9M GQA Transformer FP16): interactive chat behind 8 agents TTFT drops from 4,402.08 ms to 109.37 ms (40.25x).",
+      "status": "measured_local_mps_gpu",
+      "source": "../scratch/m1pro_gpu_bench.json"
+    },
+    {
+      "id": "C7",
+      "statement": "Live Apple M1 Pro MPS GPU: 16-agent 2,048-token shared-prefix burst drops from 9,063.51 ms to 982.13 ms (9.23x) via zero-copy cascade attention (vs 5,129.52 ms / 1.77x for naive KV copying).",
+      "status": "measured_local_mps_gpu",
+      "source": "../scratch/m1pro_gpu_bench.json"
+    },
+    {
+      "id": "C8",
+      "statement": "Live Apple M1 Pro MPS GPU: 1-user 64-token chat decode at 1k context improves from 2,165.54 ms (29.6 tok/s) to 610.82 ms (104.8 tok/s, 3.55x).",
+      "status": "measured_local_mps_gpu",
+      "source": "../scratch/m1pro_gpu_bench.json"
+    },
+    {
+      "id": "C9",
+      "statement": "Live Apple M1 Pro MPS GPU: AR interactive chat TTFT behind a 20-step CFG=2 Non-AR diffusion DiT job drops from 889.05 ms to 52.92 ms (16.80x).",
+      "status": "measured_local_mps_gpu",
+      "source": "../scratch/m1pro_gpu_bench.json"
+    },
+    {
+      "id": "C10",
+      "statement": "Live HTTP/SSE head-to-head on Apple M1 Pro (Qwen2.5-1.5B-Instruct-4bit, N=3 trials): BraidServe-MLX achieves 233.3 ms p50 TTFT behind 8 agents vs 27,790.1 ms on official mlx_lm.server 0.31.3 (119.12x faster).",
+      "status": "measured_local_http_mlx",
+      "source": "../scratch/head_to_head_mlx_results.json"
+    },
+    {
+      "id": "C11",
+      "statement": "Live HTTP/SSE head-to-head on Apple M1 Pro (Qwen2.5-1.5B-Instruct-4bit, N=3 trials): 16-agent 2,048-token shared-prefix burst completes in 9,637.1 ms on BraidServe-MLX vs 55,937.0 ms on official mlx_lm.server 0.31.3 (5.80x faster).",
+      "status": "measured_local_http_mlx",
+      "source": "../scratch/head_to_head_mlx_results.json"
+    },
+    {
+      "id": "C12",
+      "statement": "Empirical negative result on 1.5B target: 0.5B draft model (33% target size) slows single-user 64-tok chat from 92.4 to 73.7 tok/s (0.80x), validating BraidServe's online HPO draft-ratio gate.",
+      "status": "measured_local_http_mlx",
+      "source": "../scratch/head_to_head_mlx_results.json"
+    },
+    {
+      "id": "C13",
+      "statement": "Live Apple M1 Pro Metal E2E fuzzy/mixed trace (Qwen2.5-1.5B-Instruct-4bit): activating closed-loop feedback cuts wall time 38,313.8 -> 12,876.5 ms (2.98x), interactive p50 TTFT 1,029.9 -> 262.6 ms (3.92x), and agent p50 TTFT 2,886.6 -> 184.3 ms (15.66x).",
+      "status": "measured_local_metal_e2e",
+      "source": "../scratch/feedback_loop_e2e_results.json"
+    },
+    {
+      "id": "C14",
+      "statement": "Live Apple M1 Pro Metal E2E fuzzy/mixed trace (Qwen2.5-3B-Instruct-4bit): activating closed-loop feedback cuts wall time 76,229.9 -> 25,097.2 ms (3.04x), interactive p50 TTFT 2,039.2 -> 467.9 ms (4.36x), and agent p50 TTFT 6,127.6 -> 270.2 ms (22.68x).",
+      "status": "measured_local_metal_e2e",
+      "source": "../scratch/feedback_loop_e2e_results.json"
+    }
+  ]
+}

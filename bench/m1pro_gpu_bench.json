@@ -1,0 +1,28 @@
+{
+  "hardware": "Apple M1 Pro (16 GB UMA, PyTorch MPS FP16)",
+  "model_params_m": 125.9,
+  "scenarios": {
+    "chat_behind_8_agents_ttft": {
+      "baseline_fifo_ms": 4402.08,
+      "braidserve_qos_ms": 109.37,
+      "speedup": 40.25
+    },
+    "burst_16_agents_shared_2k_prefix": {
+      "baseline_serial_ms": 9063.51,
+      "braidserve_zero_copy_prefix_ms": 982.13,
+      "speedup": 9.23
+    },
+    "single_user_chat_64tok_decode": {
+      "baseline_cat_1tok_ms": 2165.54,
+      "braidserve_slab_spec_ms": 610.82,
+      "baseline_tok_s": 29.6,
+      "braidserve_tok_s": 104.8,
+      "speedup": 3.55
+    },
+    "mixed_ar_chat_vs_diffusion_ttft": {
+      "baseline_unpreempted_ms": 889.05,
+      "braidserve_step_preempt_ms": 52.92,
+      "speedup": 16.8
+    }
+  }
+}

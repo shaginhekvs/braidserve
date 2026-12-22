@@ -1,0 +1,256 @@
+{
+  "kv_transfer_vs_recompute_4k_qwen36": [
+    {
+      "fabric": "1GbE TCP (Superfluid v1 worst)",
+      "bw_gbs": 0.115,
+      "lat_us": 300.0,
+      "recompute_ms": 1280.0,
+      "kv_fp8_mb": 320.0,
+      "raw_fp8_ms": 2717.7,
+      "pipelined_fp8_ms": 1469.7,
+      "kv_int4_mb": 176.0,
+      "raw_int4_ms": 1494.9,
+      "pipelined_int4_ms": 246.9,
+      "speedup_vs_recompute_fp8": 0.47
+    },
+    {
+      "fabric": "10GbE TCP (Office LAN)",
+      "bw_gbs": 1.1,
+      "lat_us": 180.0,
+      "recompute_ms": 1280.0,
+      "kv_fp8_mb": 320.0,
+      "raw_fp8_ms": 284.3,
+      "pipelined_fp8_ms": 7.3,
+      "kv_int4_mb": 176.0,
+      "raw_int4_ms": 156.4,
+      "pipelined_int4_ms": 4.1,
+      "speedup_vs_recompute_fp8": 4.5
+    },
+    {
+      "fabric": "TB5 RDMA / JACCL (macOS 26.2+)",
+      "bw_gbs": 3.6,
+      "lat_us": 45.0,
+      "recompute_ms": 1280.0,
+      "kv_fp8_mb": 320.0,
+      "raw_fp8_ms": 86.9,
+      "pipelined_fp8_ms": 2.2,
+      "kv_int4_mb": 176.0,
+      "raw_int4_ms": 47.8,
+      "pipelined_int4_ms": 1.2,
+      "speedup_vs_recompute_fp8": 14.74
+    },
+    {
+      "fabric": "100GbE RoCEv2 / NIXL",
+      "bw_gbs": 11.2,
+      "lat_us": 12.0,
+      "recompute_ms": 1280.0,
+      "kv_fp8_mb": 320.0,
+      "raw_fp8_ms": 27.9,
+      "pipelined_fp8_ms": 0.7,
+      "kv_int4_mb": 176.0,
+      "raw_int4_ms": 15.4,
+      "pipelined_int4_ms": 0.4,
+      "speedup_vs_recompute_fp8": 45.86
+    },
+    {
+      "fabric": "200GbE RoCEv2 / NIXL",
+      "bw_gbs": 22.5,
+      "lat_us": 8.0,
+      "recompute_ms": 1280.0,
+      "kv_fp8_mb": 320.0,
+      "raw_fp8_ms": 13.9,
+      "pipelined_fp8_ms": 0.4,
+      "kv_int4_mb": 176.0,
+      "raw_int4_ms": 7.6,
+      "pipelined_int4_ms": 0.2,
+      "speedup_vs_recompute_fp8": 92.11
+    }
+  ],
+  "kv_transfer_vs_recompute_16k_qwen36": [
+    {
+      "fabric": "1GbE TCP (Superfluid v1 worst)",
+      "bw_gbs": 0.115,
+      "lat_us": 300.0,
+      "recompute_ms": 5120.0,
+      "kv_fp8_mb": 1280.0,
+      "raw_fp8_ms": 10869.9,
+      "pipelined_fp8_ms": 5877.9,
+      "kv_int4_mb": 704.0,
+      "raw_int4_ms": 5978.6,
+      "pipelined_int4_ms": 986.6,
+      "speedup_vs_recompute_fp8": 0.47
+    },
+    {
+      "fabric": "10GbE TCP (Office LAN)",
+      "bw_gbs": 1.1,
+      "lat_us": 180.0,
+      "recompute_ms": 5120.0,
+      "kv_fp8_mb": 1280.0,
+      "raw_fp8_ms": 1136.5,
+      "pipelined_fp8_ms": 28.6,
+      "kv_int4_mb": 704.0,
+      "raw_int4_ms": 625.2,
+      "pipelined_int4_ms": 15.8,
+      "speedup_vs_recompute_fp8": 4.5
+    },
+    {
+      "fabric": "TB5 RDMA / JACCL (macOS 26.2+)",
+      "bw_gbs": 3.6,
+      "lat_us": 45.0,
+      "recompute_ms": 5120.0,
+      "kv_fp8_mb": 1280.0,
+      "raw_fp8_ms": 347.3,
+      "pipelined_fp8_ms": 8.7,
+      "kv_int4_mb": 704.0,
+      "raw_int4_ms": 191.0,
+      "pipelined_int4_ms": 4.8,
+      "speedup_vs_recompute_fp8": 14.74
+    },
+    {
+      "fabric": "100GbE RoCEv2 / NIXL",
+      "bw_gbs": 11.2,
+      "lat_us": 12.0,
+      "recompute_ms": 5120.0,
+      "kv_fp8_mb": 1280.0,
+      "raw_fp8_ms": 111.6,
+      "pipelined_fp8_ms": 2.8,
+      "kv_int4_mb": 704.0,
+      "raw_int4_ms": 61.4,
+      "pipelined_int4_ms": 1.5,
+      "speedup_vs_recompute_fp8": 45.87
+    },
+    {
+      "fabric": "200GbE RoCEv2 / NIXL",
+      "bw_gbs": 22.5,
+      "lat_us": 8.0,
+      "recompute_ms": 5120.0,
+      "kv_fp8_mb": 1280.0,
+      "raw_fp8_ms": 55.6,
+      "pipelined_fp8_ms": 1.4,
+      "kv_int4_mb": 704.0,
+      "raw_int4_ms": 30.6,
+      "pipelined_int4_ms": 0.8,
+      "speedup_vs_recompute_fp8": 92.15
+    }
+  ],
+  "decomposition_10x_fleet": [
+    {
+      "stage": "v1 \u00b7 Superfluid Baseline (Measured, Table 2 Run B)",
+      "pillar": "Baseline",
+      "tput_mult": 1.0,
+      "ttft_div": 1.0,
+      "tpot_div": 1.0,
+      "mechanism": "Colocated P+D, kernel-per-op runtime, TCP token-IDs only, static KV FP16, no speculative decoding.",
+      "cum_tput_mult": 1.0,
+      "est_tput_tok_s": 476.0,
+      "cum_ttft_div": 1.0,
+      "est_ttft_p50_s": 6.9,
+      "cum_tpot_div": 1.0,
+      "est_tpot_ms": 52.0
+    },
+    {
+      "stage": "+1 \u00b7 Persistent Megakernel Worker (MPK / Metal-CUDA Fusion)",
+      "pillar": "Megakernel",
+      "tput_mult": 1.55,
+      "ttft_div": 1.3,
+      "tpot_div": 1.58,
+      "mechanism": "Eliminates ~100 kernel launches/layer & intermediate HBM round-trips; lifts effective UMA/HBM BW util from ~52% to ~82%.",
+      "cum_tput_mult": 1.55,
+      "est_tput_tok_s": 738.0,
+      "cum_ttft_div": 1.3,
+      "est_ttft_p50_s": 5.308,
+      "cum_tpot_div": 1.58,
+      "est_tpot_ms": 32.91
+    },
+    {
+      "stage": "+2 \u00b7 Specialist Heterogeneous P/D Disaggregation",
+      "pillar": "P/D Disagg",
+      "tput_mult": 1.65,
+      "ttft_div": 2.4,
+      "tpot_div": 1.45,
+      "mechanism": "2x GB10 (240 TFLOPS FP4) dedicated to compute-bound Prefill; 4x Apple Silicon (1.8 TB/s combined BW) dedicated to Decode. Zero P-on-D stall.",
+      "cum_tput_mult": 2.56,
+      "est_tput_tok_s": 1217.0,
+      "cum_ttft_div": 3.12,
+      "est_ttft_p50_s": 2.212,
+      "cum_tpot_div": 2.29,
+      "est_tpot_ms": 22.7
+    },
+    {
+      "stage": "+3 \u00b7 TB5 RDMA (JACCL) + 100GbE RoCEv2 (NIXL) Layer-Pipelined KV",
+      "pillar": "Fastest Network",
+      "tput_mult": 1.25,
+      "ttft_div": 1.75,
+      "tpot_div": 1.1,
+      "mechanism": "Streams FP8/INT4 KV cache layer-by-layer (3.6-11.2 GB/s, <50us lat) instead of TCP prompt recompute; cuts cross-node migration & failover waste.",
+      "cum_tput_mult": 3.2,
+      "est_tput_tok_s": 1522.0,
+      "cum_ttft_div": 5.46,
+      "est_ttft_p50_s": 1.264,
+      "cum_tpot_div": 2.52,
+      "est_tpot_ms": 20.63
+    },
+    {
+      "stage": "+4 \u00b7 NanoFlow + Two-Batch Overlap + 4-Tier KV Hierarchy",
+      "pillar": "Overlap & Mem",
+      "tput_mult": 1.42,
+      "ttft_div": 2.15,
+      "tpot_div": 1.28,
+      "mechanism": "Hides DMA/RDMA/NVMe prefetch behind GEMM (NanoFlow + TBO) and serves warm multi-turn prefixes from L2 DRAM / L3 NVMe GDS.",
+      "cum_tput_mult": 4.54,
+      "est_tput_tok_s": 2161.0,
+      "cum_ttft_div": 11.74,
+      "est_ttft_p50_s": 0.588,
+      "cum_tpot_div": 3.23,
+      "est_tpot_ms": 16.12
+    },
+    {
+      "stage": "+5 \u00b7 Workload-Aware Online HPO + Adaptive Speculative Decoding",
+      "pillar": "Workload HPO",
+      "tput_mult": 2.25,
+      "ttft_div": 1.35,
+      "tpot_div": 2.15,
+      "mechanism": "Closed-loop controller tunes (chunk_size, P:D split, KV quant, draft length gamma=0..5) to live traffic; MTP/EAGLE-3 lifts decode tok/step 2.15x in memory-bound regime.",
+      "cum_tput_mult": 10.21,
+      "est_tput_tok_s": 4862.0,
+      "cum_ttft_div": 15.85,
+      "est_ttft_p50_s": 0.435,
+      "cum_tpot_div": 6.94,
+      "est_tpot_ms": 7.5
+    }
+  ],
+  "physical_ceiling_audit": {
+    "decode_nodes_roofline": {
+      "Apple M3 Ultra": {
+        "agg_tok_s": 3552.9,
+        "per_user_tok_s": 222.1,
+        "tpot_ms": 4.5,
+        "regime": "memory-bound",
+        "eff_bw_pct": 84.2
+      },
+      "Apple M5 Pro": {
+        "agg_tok_s": 1331.8,
+        "per_user_tok_s": 83.2,
+        "tpot_ms": 12.01,
+        "regime": "memory-bound",
+        "eff_bw_pct": 84.2
+      },
+      "Apple M4 Pro": {
+        "agg_tok_s": 1184.3,
+        "per_user_tok_s": 74.0,
+        "tpot_ms": 13.51,
+        "regime": "memory-bound",
+        "eff_bw_pct": 84.2
+      },
+      "Apple M1 Max": {
+        "agg_tok_s": 1386.7,
+        "per_user_tok_s": 86.7,
+        "tpot_ms": 11.54,
+        "regime": "compute-bound",
+        "eff_bw_pct": 84.2
+      }
+    },
+    "total_decode_ceiling_tok_s": 7455.7,
+    "prefill_2x_gb10_ceiling_tok_s": 44000.0
+  }
+}

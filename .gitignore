@@ -1,0 +1,25 @@
+# Rust build & coverage artifacts
+/target/
+crates/braidserve-core/target/
+*.profraw
+*.profdata
+
+# Python & virtual environments
+__pycache__/
+*.pyc
+.venv/
+mlx_venv/
+
+# LaTeX build intermediates
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+
+# WAL logs & OS files
+*.wal
+*.log
+.DS_Store

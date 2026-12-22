@@ -1,0 +1,19 @@
+{
+  "paper_dir": "paper/",
+  "sources": {
+    "latex": "paper/main.tex",
+    "bibtex": "paper/references.bib",
+    "pdf": "paper/main.pdf",
+    "html": "paper/index.html",
+    "figure_generator": "paper/generate_figures.py"
+  },
+  "figures": [
+    {"file": "paper/figures/fig1_architecture.pdf", "origin": "generated"},
+    {"file": "paper/figures/fig2_microbenchmarks.pdf", "origin": "scratch/braidserve_bench.json"},
+    {"file": "paper/figures/fig3_serving_roofline.pdf", "origin": "scratch/perf_report.json + arXiv:2611.17753v2 Table 1 & 2"}
+  ],
+  "verification_notes": {
+    "rust_tests": "31/31 passed on Apple M1 Pro, rustc 1.100.1",
+    "llvm_coverage": "100.00% line coverage (1,090/1,090 lines), 100.00% function coverage (110/110 functions), 98.87% region coverage (1,047/1,059 regions) via Homebrew LLVM 23.1.7 llvm-cov; raw report in scratch/llvm_coverage_report.txt."
+  }
+}

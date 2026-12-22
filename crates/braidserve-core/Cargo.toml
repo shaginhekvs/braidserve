@@ -1,0 +1,18 @@
+[package]
+name = "braidserve-core"
+version = "0.1.0"
+edition = "2021"
+description = "BraidServe: Unified AR + Non-AR (Diffusion) + Multimodal Inference Control Plane, Lock-Free Slab/Arena Allocators, ARIES WAL, and IEP Scheduler"
+
+[lib]
+name = "braidserve_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "braidserve-bench"
+path = "src/bin/bench.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

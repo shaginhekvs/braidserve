@@ -1,0 +1,10 @@
+{
+  "allocator_scaling": [
+    {"threads": 1, "mutex_mops": 84.45, "braidserve_slab_mops": 284.28, "speedup": 3.37},
+    {"threads": 2, "mutex_mops": 45.14, "braidserve_slab_mops": 646.94, "speedup": 14.33},
+    {"threads": 4, "mutex_mops": 35.94, "braidserve_slab_mops": 1645.02, "speedup": 45.77},
+    {"threads": 8, "mutex_mops": 40.48, "braidserve_slab_mops": 2485.76, "speedup": 61.40}
+  ],
+  "diffusion_step_alloc": {"heap_us": 5.651, "bump_arena_us": 0.421, "speedup": 13.4},
+  "scheduler_tick_ns": {"single_user_fast_path_ns": 4.3, "mixed_9req_ar_diff_ns": 76.5, "fast_path_speedup": 17.9}
+}

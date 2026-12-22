@@ -1,0 +1,75 @@
+{
+  "hardware": "Apple M1 Pro (16 GB UMA, Metal GPU)",
+  "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "mlx_lm_server": {
+    "server": "mlx_lm.server (0.31.3)",
+    "url": "http://127.0.0.1:18081",
+    "trials": 3,
+    "b1_chat_behind_8_agents": {
+      "ttft_ms_trials": [
+        27402.9,
+        34730.7,
+        27790.1
+      ],
+      "ttft_p50_ms": 27790.1,
+      "ttft_mean_ms": 29974.6,
+      "slo_hit_rate_500ms": 0.0
+    },
+    "b2_16_agent_shared_2k_prefix": {
+      "total_ms_trials": [
+        55872.8,
+        56211.8,
+        55937.0
+      ],
+      "total_p50_ms": 55937.0,
+      "total_mean_ms": 56007.2
+    },
+    "b3_single_user_64tok_chat": {
+      "total_ms_trials": [
+        840.3,
+        670.8,
+        692.7
+      ],
+      "tok_s_p50": 92.4,
+      "total_p50_ms": 692.7
+    }
+  },
+  "braidserve_mlx": {
+    "server": "BraidServe-MLX",
+    "url": "http://127.0.0.1:18082",
+    "trials": 3,
+    "b1_chat_behind_8_agents": {
+      "ttft_ms_trials": [
+        583.0,
+        222.4,
+        233.3
+      ],
+      "ttft_p50_ms": 233.3,
+      "ttft_mean_ms": 346.2,
+      "slo_hit_rate_500ms": 0.67
+    },
+    "b2_16_agent_shared_2k_prefix": {
+      "total_ms_trials": [
+        8595.7,
+        9637.1,
+        9813.3
+      ],
+      "total_p50_ms": 9637.1,
+      "total_mean_ms": 9348.7
+    },
+    "b3_single_user_64tok_chat": {
+      "total_ms_trials": [
+        1193.4,
+        867.1,
+        868.4
+      ],
+      "tok_s_p50": 73.7,
+      "total_p50_ms": 868.4
+    }
+  },
+  "speedups": {
+    "b1_chat_behind_8_agents_ttft_x": 119.12,
+    "b2_16_agent_shared_2k_prefix_x": 5.8,
+    "b3_single_user_64tok_chat_x": 0.8
+  }
+}

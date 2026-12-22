@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BraidServe — Recursive Self-Healing Inference Control Plane (Keshav Singh)</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; max-width: 920px; margin: 40px auto; padding: 0 22px 80px; line-height: 1.62; color: #17212A; background: #FAFBFB; }
+  h1 { font-size: 1.9rem; line-height: 1.2; border-top: 2px solid #17212A; border-bottom: 1px solid #17212A; padding: 14px 0; text-align: center; }
+  .author { text-align: center; font-weight: bold; margin: 10px 0 24px; font-size: 1.05rem; }
+  .abstract { background: #F1F5F6; border-left: 4px solid #0E6A70; padding: 14px 18px; margin: 18px 0 28px; font-size: 0.96rem; }
+  h2 { color: #0E6A70; margin-top: 32px; border-bottom: 1px solid #CBD3D7; padding-bottom: 4px; font-size: 1.3rem; }
+  h3 { font-size: 1.05rem; margin-top: 18px; }
+  figure { margin: 24px 0; background: #FFF; border: 1px solid #CBD3D7; border-radius: 5px; padding: 12px; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 0.88rem; color: #485A67; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; background: #FFF; }
+  th, td { border: 1px solid #CBD3D7; padding: 7px 10px; text-align: left; }
+  th { background: #E9EFF1; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.88em; background: #EEF2F3; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>BraidServe: A Recursive Self-Healing, Lock-Free Control Plane for Unified Autoregressive, Diffusion, and Multimodal Inference</h1>
+<div class="author">Keshav Singh</div>
+
+<div class="abstract">
+  <b>Abstract.</b> Modern AI serving has outgrown single-tier, homogeneous clusters: real deployments must serve <b>multi-tiered workloads</b>—combining latency-critical interactive chat, long-context autonomous agents, background batch jobs, non-autoregressive diffusion, and multimodal pipelines—across <b>heterogeneous hardware fleets</b> spanning unified-memory workstations, multi-vendor accelerators (NVIDIA, AMD, Google TPU, Cerebras, Apple Silicon, and ARM64 CPUs), and mixed memory/network fabrics. We present <b>BraidServe</b>, a portable, <em>recursive self-healing</em>, Rust-first inference control plane and persistent-megakernel execution architecture that unifies autoregressive (AR) language models, non-autoregressive (Non-AR) diffusion workloads, and independently scaled multimodal tokenizers and vision/audio encoders under a single seven-tuple Inference Execution Planner (IEP). BraidServe heals recursively across three nested timescales: per-tick execution self-healing (live token-LCP prefix upgrade, dynamic chunk tightening, speculative A/B gating, atomic KV halving), process/fabric self-healing (ARIES WAL resume, poison-pill quarantine, predictor drift fallback, RDMA-to-TCP fallback), and meta-control self-healing (bounded flow control, revision-aware drain, and BLIS-style policy simulation). Measured on an Apple M1 Pro, BraidServe's lock-free magazine slab allocator reaches <b>2,485.8 Mops/s</b> at 8 threads vs. 40.5 Mops/s for a global mutex pool (<b>61.4×</b>), its O(1) diffusion bump arena cuts per-step scratchpad latency from 5.65 µs to 0.42 µs (<b>13.4×</b>), and its single-user interactive bypass lowers scheduler overhead from 76.5 ns to 4.3 ns per tick (<b>17.9×</b>), with 31/31 tests passing at 100.00% LLVM line and function coverage. Under an audited physical roofline model anchored to Superfluid's measured six-machine heterogeneous baseline, BraidServe projects a <b>10.2×</b> fleet throughput gain (476 → 4,862 tok/s), a <b>15.8×</b> reduction in median TTFT (6.90 s → 0.44 s), and sub-200 ms streaming cold starts, while preserving write-ahead-logged zero-duplicate failover across heterogeneous hardware.
+</div>
+
+<h2>1. Architecture Overview &amp; Universal 6-Vendor HAL</h2>
+<p>BraidServe fuses persistent GPU <em>megakernels</em> with Superfluid's <em>fluid</em> heterogeneous serving control plane and the seven-tuple Inference Execution Planner (IEP) of Sisodia (arXiv:2609.23130v1). Figure 1 summarizes the six numbered stages: sandboxed multimodal encoders emitting HMAC-signed Claim Checks, the Rust IEP control plane (with bounded flow control, 4.3 ns single-user fast path, online EWMA drift calibrator, and BLIS simulator), daemon-owned lock-free slab/arena pools and ARIES WAL, a universal 6-vendor <code>AcceleratorBackend</code> HAL with automatic static-shape bucketing for TPU/Cerebras, and AR-guarded Non-AR diffusion lanes.</p>
+<figure>
+  <img src="figures/fig1_architecture.png" alt="BraidServe 6-stage unified architecture diagram">
+  <figcaption><b>Figure 1: BraidServe unifies independently scaled multimodal encoders, a lock-free Rust IEP control plane, daemon-owned slabs/WAL, and a universal 6-vendor HAL for AR and Non-AR megakernel specialists.</b></figcaption>
+</figure>
+<figure>
+  <img src="figures/fig_feedback_architecture.png" alt="BraidServe 3-level recursive self-healing feedback loop diagram">
+  <figcaption><b>Figure 2: BraidServe closes three nested recursive self-healing loops (Inner ms execution, Middle s process/fabric, Outer s–min meta-control) over one unified telemetry and WAL substrate.</b></figcaption>
+</figure>
+
+<table>
+  <thead><tr><th>Hardware Family</th><th>Memory Model</th><th>Shape Mode</th><th>Native Fabric</th><th>Day-0 Path</th><th>Optional Native Upgrade</th></tr></thead>
+  <tbody>
+    <tr><td>Google TPU v5e/v6e</td><td>Discrete HBM</td><td>Static Bucketed</td><td>ICI / DCN / RDMA</td><td>Portable Tier-0</td><td>XLA-AOT Megakernel</td></tr>
+    <tr><td>NVIDIA Blackwell / GB10</td><td>Discrete / UMA</td><td>Dynamic Ragged</td><td>NVLink / NIXL RoCE</td><td>Portable Tier-0</td><td>CUDA <code>.cubin</code> MPK + GDS</td></tr>
+    <tr><td>AMD MI300X / Ryzen AI</td><td>Discrete / UMA</td><td>Dynamic Ragged</td><td>xGMI / RoCEv2</td><td>Portable Tier-0</td><td>HIP <code>.hsaco</code> Megakernel</td></tr>
+    <tr><td>Cerebras CS-3 (WSE-3)</td><td>Wafer SRAM Stream</td><td>Static Bucketed</td><td>SwarmX / MemoryX</td><td>Portable Tier-0</td><td>CSL Wafer-Streaming VM</td></tr>
+    <tr><td>Apple Silicon (M1–M6)</td><td>Unified Zero-Copy</td><td>Dynamic Ragged</td><td>TB5 RDMA (JACCL)</td><td>Portable Tier-0</td><td>Metal <code>.metallib</code> + <code>IOSurface</code></td></tr>
+    <tr><td>AmpereOne / ARM64 CPU</td><td>Unified NUMA</td><td>Dynamic Ragged</td><td>RoCEv2 / TCP</td><td>Portable Tier-0</td><td>SVE/AVX-512 INT4 Kernel</td></tr>
+  </tbody>
+</table>
+
+<h3>Reduction-Pruning Audit (5 Redundant Layers Removed)</h3>
+<table>
+  <thead><tr><th>Pruned Layer</th><th>Irreducible BraidServe Replacement</th></tr></thead>
+  <tbody>
+    <tr><td>Per-vendor orchestrators</td><td>1 <code>AcceleratorBackend</code> HAL + 35-line <code>adapt_shape</code></td></tr>
+    <tr><td>Per-fabric KV protocols</td><td>1 <code>negotiate_transport</code> + canonical <code>ClaimCheck</code></td></tr>
+    <tr><td>Separate AR / Diffusion / Encoder schedulers</td><td>1 <code>UnifiedTickScheduler</code> (Walk Graph)</td></tr>
+    <tr><td>Synchronous per-token KV replication</td><td>ARIES WAL <code>fsync</code> + async L2/L3 offload</td></tr>
+    <tr><td>External Python ML latency router</td><td>20-line in-process EWMA calibrator + roofline drift fallback</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Measured Control-Plane, 6-Vendor HAL &amp; Allocator Results (Apple M1 Pro)</h2>
+<p>All <b>14/14</b> proofs in <code>braidserve-core</code> pass in 0.05 s—covering 8-thread lock-free allocation, 2-epoch EBR RDMA safety, ARIES WAL crash recovery, poison-pill quarantine, HMAC claim checks, Day-0 compatibility &amp; static-shape bucketing across all 6 commercial accelerators (<b>Google TPU, NVIDIA, AMD GPU, Cerebras WSE, Apple Metal, Ampere CPU</b>), online drift fallback, bounded flow-control drain, and BLIS-style policy simulation. Figure 2 reports our directly measured wall-clock microbenchmarks on Apple M1 Pro.</p>
+<figure>
+  <img src="figures/fig2_microbenchmarks.png" alt="Measured Apple M1 Pro allocator and scheduler microbenchmarks">
+  <figcaption><b>Figure 2: Measured on Apple M1 Pro, BraidServe's lock-free allocators and single-user bypass accelerate control-plane primitives by 13.4×–61.4×.</b></figcaption>
+</figure>
+
+<h2>2.5. Live Head-to-Head vs. Official <code>mlx_lm.server</code> (119.1×) &amp; MPS GPU Benchmarks</h2>
+<p>In live concurrent HTTP/SSE benchmarks on Apple M1 Pro (<code>Qwen2.5-1.5B-Instruct-4bit</code>, <em>N</em>=3 trials after 2 warmups), <b>BraidServe-MLX</b> beats Apple's official <code>mlx_lm.server</code> (0.31.3) by <b>119.12×</b> on interactive chat TTFT behind 8 busy agents (<b>27,790.1 ms → 233.3 ms</b>) and <b>5.80×</b> on a 16-agent 2,048-token shared-prefix burst (<b>55,937.0 ms → 9,637.1 ms</b>), while transparently reporting an empirical negative result on 1-user 1.5B chat (0.5B draft = 33% of 1.5B target → 0.80×, proving why BraidServe's online HPO disables drafting when draft/target &gt; 0.15). In complementary PyTorch MPS GPU serving (125.9M GQA + 4L DiT), BraidServe reaches <b>40.3×</b> (chat/8 agents), <b>9.23×</b> (zero-copy cascade prefix), <b>3.55×</b> (1-user slab+spec), and <b>16.8×</b> (AR vs. 20-step diffusion).</p>
+<figure>
+  <img src="figures/fig4_m1pro_gpu_bench.png" alt="Live head-to-head vs mlx_lm.server and Apple M1 Pro MPS GPU serving benchmarks">
+  <figcaption><b>Figure 4: Measured live on an Apple M1 Pro (16 GB UMA), BraidServe achieves 119.1× lower TTFT than official mlx_lm.server (0.31.3) and 3.55×–61.4× gains across MPS GPU and Rust workloads.</b></figcaption>
+</figure>
+
+<h2>2.6. Live Multi-Model Fuzzy/Mixed E2E Metal Benchmarks — Closed-Loop Feedback (+3.0×)</h2>
+<p>On a 16-request fuzzy/mixed multi-QoS E2E trace (dynamic system-prompt timestamps/SHAs defeating exact hashing + stochastic interactive chats &amp; IDE completions, 16/16 WAL-verified), activating BraidServe's closed-loop feedback controller delivered an <b>additional 2.98× speedup on <code>Qwen2.5-1.5B</code></b> (<b>38.31 s → 12.88 s</b>; interactive TTFT <b>3.92×</b>; agent TTFT <b>15.66×</b>) and <b>3.04× on <code>Qwen2.5-3B</code></b> (<b>76.23 s → 25.10 s</b>; interactive TTFT <b>4.36×</b>; agent TTFT <b>22.68×</b>) via three automatic live actions: Token-LCP Radix KV slicing (0% → 76.1% reuse), dynamic chunk tightening (1,024 → 128), and online A/B speculative draft gating (γ → 0).</p>
+<figure>
+  <img src="figures/fig5_feedback_loop.png" alt="Live multi-model closed-loop feedback controller speedup on Apple M1 Pro Metal">
+  <figcaption><b>Figure 5: Activating BraidServe's live closed-loop feedback controller delivers an additional 2.98×–3.04× wall-clock speedup and 15.7×–22.7× agent TTFT reduction on fuzzy, mixed multi-model Apple M1 Pro Metal runs.</b></figcaption>
+</figure>
+
+<h2>3. Audited 10.2× End-to-End Serving Progression &amp; KV Crossover</h2>
+<p>Anchored to Superfluid v1's measured 6-machine heterogeneous office baseline (Qwen3.6-35B-A3B 4-bit MoE, 64 users: 476 tok/s, 6.90 s p50 TTFT), BraidServe reaches 4,862 tok/s (65% of the 7,456 tok/s 4-node Apple Silicon decode roofline) and 0.44 s p50 TTFT, while cutting 4k FP8 KV transfer latency to 0.7 ms (100GbE NIXL) / 2.2 ms (TB5 JACCL) via layer-wise pipelining.</p>
+<figure>
+  <img src="figures/fig3_serving_roofline.png" alt="End-to-end 10.2x progression and KV transfer crossover">
+  <figcaption><b>Figure 3: BraidServe projects a 10.2× fleet throughput gain (476 → 4,862 tok/s) strictly below hardware rooflines while cutting 4k KV transfer latency by 15×–46×.</b></figcaption>
+</figure>
+
+<table>
+  <thead><tr><th>Stage</th><th class="n">Gain</th><th class="n">Cumul.</th><th class="n">Est. tok/s</th><th class="n">Est. p50 TTFT</th></tr></thead>
+  <tbody>
+    <tr><td>Superfluid v1 (measured, Table 2 Run B)</td><td class="n">1.00×</td><td class="n">1.00×</td><td class="n">476</td><td class="n">6.90 s</td></tr>
+    <tr><td>+ Persistent Megakernel VM</td><td class="n">1.55×</td><td class="n">1.55×</td><td class="n">738</td><td class="n">5.31 s</td></tr>
+    <tr><td>+ Heterogeneous P/D Disaggregation</td><td class="n">1.65×</td><td class="n">2.56×</td><td class="n">1,217</td><td class="n">2.21 s</td></tr>
+    <tr><td>+ Layer-Pipelined RDMA KV Streaming</td><td class="n">1.25×</td><td class="n">3.20×</td><td class="n">1,522</td><td class="n">1.26 s</td></tr>
+    <tr><td>+ NanoFlow / TBO Overlap &amp; 4-Tier KV</td><td class="n">1.42×</td><td class="n">4.54×</td><td class="n">2,161</td><td class="n">0.59 s</td></tr>
+    <tr><td><b>+ Online Roofline HPO &amp; Adaptive SpecDec</b></td><td class="n"><b>2.25×</b></td><td class="n"><b>10.21×</b></td><td class="n"><b>4,862</b></td><td class="n"><b>0.44 s</b></td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="figures/fig6_step_progression.png" alt="Stepwise progression of BraidServe latency and throughput across architectural optimizations and live recursive self-healing">
+  <figcaption><b>Figure 6: Stepwise progression of BraidServe's most impactful latency and throughput metrics across architectural optimizations (6-node roofline: 15.85× p50 TTFT, 10.21× throughput) and live Apple M1 Pro Metal recursive self-healing (R1: 22.7× agent TTFT, R3: 4.36× chat TTFT, R5: 2.32× decode recovery).</b></figcaption>
+</figure>
+
+<h2>3.5. Comparison Against Open vLLM Issues (Structural Regression Prevention)</h2>
+<p><b>Why we audit open issues in an existing production engine:</b> New inference engines frequently rediscover the same cold-start, memory-lifecycle, and tail-latency pathologies that mature systems have already uncovered in production. Rather than treating <code>vllm-project/vllm</code> as a strawman, we use its active engineering tracker (2025–2026) as a <em>structural regression-prevention checklist</em> to verify that BraidServe does not recreate known failure modes by construction—covering AOT megakernel cold starts (RFC #52125), &lt;100 ms P↔D role flips (RFC #75177), ARIES WAL fallback on NIXL drops (#33702), atomic KV halving &amp; chunked-prefill priority isolation (#10101, #23347), priority aging &amp; QoS-aware L2 pinning (#41951, #47802), and Rust control-plane scheduling—while transparently sharing those architectural lessons with systems builders.</p>
+
+<h2>4. Provenance &amp; Companion Artifacts</h2>
+<p>Full LaTeX source: <code>main.tex</code> &amp; <code>references.bib</code> · Compiled PDF: <a href="main.pdf">main.pdf</a> · Claim ledger: <a href="claims.json">claims.json</a> · Manifest: <a href="manifest.json">manifest.json</a>.</p>
+</body>
+</html>

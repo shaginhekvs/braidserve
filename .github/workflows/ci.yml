@@ -1,0 +1,22 @@
+name: BraidServe Core CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  rust-test:
+    name: Rust Tests & Release Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/braidserve-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run full verification suite (31 tests)
+        run: cargo test --all-targets
+      - name: Check release build
+        run: cargo build --release
