@@ -286,23 +286,39 @@ fn test_wal_disk_replay_edge_cases() {
     // - FAULT for unknown session
     // - DONE for unknown session
     // - valid FAULT (1x -> still Active) and valid DONE
+    fn crc32(data: &[u8]) -> u32 {
+        let mut crc: u32 = 0xFFFF_FFFF;
+        for &b in data {
+            crc ^= b as u32;
+            for _ in 0..8 {
+                let mask = (crc & 1).wrapping_neg();
+                crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
+            }
+        }
+        !crc
+    }
+    let sign = |p: &str| format!("{p}|CRC={:08x}", crc32(p.as_bytes()));
     let raw = [
-        "",
-        "UNKNOWN_TAG|1|2|3",
-        "INIT|50|t|9|",
-        "TOK|999|1|77",
-        "TOK|50|5|88",
-        "TOK|50|1|42",
-        "FAULT|999",
-        "DONE|999",
-        "FAULT|50",
-        "DONE|50",
+        String::new(),
+        "TOK|50|2|99|CRC=deadbeef".to_string(), // corrupted CRC -> discarded
+        "TOK|50|2|99".to_string(),              // torn line without CRC -> discarded
+        sign("UNKNOWN_TAG|1|2|3"),
+        sign("INIT|50|t|9|"),
+        sign("TOK|999|1|77"),
+        sign("TOK|50|5|88"),
+        sign("TOK|50|1|42"),
+        sign("FAULT|999"),
+        sign("DONE|999"),
+        sign("FAULT|50"),
+        sign("DONE|50"),
     ]
     .join("\n")
         + "\n";
     std::fs::write(&tmp, raw).unwrap();
 
-    let wal = SessionWal::open(&tmp, false).unwrap();
+    let mut wal = SessionWal::open(&tmp, false).unwrap();
+    // Delimiter injection rejected cleanly
+    assert!(wal.create_session(51, "bad|tenant", 1, vec![1]).is_err());
     assert!(wal.get(999).is_none());
     let rec = wal.get(50).unwrap();
     assert!(rec.prompt_tokens.is_empty());

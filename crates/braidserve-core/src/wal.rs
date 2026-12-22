@@ -75,6 +75,19 @@ pub struct SessionWal {
     sessions: HashMap<u64, SessionRecord>,
 }
 
+/// Standard IEEE 802.3 CRC32 for WAL record torn-write detection.
+fn wal_crc32(data: &[u8]) -> u32 {
+    let mut crc: u32 = 0xFFFF_FFFF;
+    for &b in data {
+        crc ^= b as u32;
+        for _ in 0..8 {
+            let mask = (crc & 1).wrapping_neg();
+            crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
+        }
+    }
+    !crc
+}
+
 impl SessionWal {
     /// Opens (or creates) a disk-backed WAL and replays existing records.
     pub fn open<P: AsRef<Path>>(path: P, sync_on_write: bool) -> io::Result<Self> {
@@ -105,9 +118,10 @@ impl SessionWal {
         }
     }
 
-    fn append_line(&mut self, line: &str) -> io::Result<()> {
+    fn append_line(&mut self, payload: &str) -> io::Result<()> {
         if let Some(ref mut f) = self.file {
-            writeln!(f, "{line}")?;
+            let crc = wal_crc32(payload.as_bytes());
+            writeln!(f, "{payload}|CRC={crc:08x}")?;
             f.flush()?;
             if self.sync_on_write {
                 f.sync_data()?;
@@ -125,12 +139,24 @@ impl SessionWal {
             if line.trim().is_empty() {
                 continue;
             }
-            let parts: Vec<&str> = line.split('|').collect();
+            // Verify trailing CRC32 to discard torn or corrupted tail records cleanly.
+            let Some((payload, crc_tag)) = line.rsplit_once("|CRC=") else {
+                continue;
+            };
+            let Ok(recorded_crc) = u32::from_str_radix(crc_tag, 16) else {
+                continue;
+            };
+            if wal_crc32(payload.as_bytes()) != recorded_crc {
+                continue;
+            }
+            let parts: Vec<&str> = payload.split('|').collect();
             match parts[0] {
                 "INIT" if parts.len() == 5 => {
-                    let sid: u64 = parts[1].parse().unwrap_or(0);
+                    let (Ok(sid), Ok(seed)) = (parts[1].parse::<u64>(), parts[3].parse::<u64>())
+                    else {
+                        continue;
+                    };
                     let tenant = parts[2].to_string();
-                    let seed: u64 = parts[3].parse().unwrap_or(0);
                     let prompt: Vec<u32> = if parts[4].is_empty() {
                         Vec::new()
                     } else {
@@ -151,9 +177,13 @@ impl SessionWal {
                     );
                 }
                 "TOK" if parts.len() == 4 => {
-                    let sid: u64 = parts[1].parse().unwrap_or(0);
-                    let seq: u64 = parts[2].parse().unwrap_or(0);
-                    let tok: u32 = parts[3].parse().unwrap_or(0);
+                    let (Ok(sid), Ok(seq), Ok(tok)) = (
+                        parts[1].parse::<u64>(),
+                        parts[2].parse::<u64>(),
+                        parts[3].parse::<u32>(),
+                    ) else {
+                        continue;
+                    };
                     if let Some(rec) = self.sessions.get_mut(&sid) {
                         if seq == rec.committed_tokens.len() as u64 + 1 {
                             rec.committed_tokens.push(tok);
@@ -162,7 +192,9 @@ impl SessionWal {
                     }
                 }
                 "FAULT" if parts.len() == 2 => {
-                    let sid: u64 = parts[1].parse().unwrap_or(0);
+                    let Ok(sid) = parts[1].parse::<u64>() else {
+                        continue;
+                    };
                     if let Some(rec) = self.sessions.get_mut(&sid) {
                         rec.fault_count += 1;
                         if rec.fault_count >= MAX_FAULTS {
@@ -171,7 +203,9 @@ impl SessionWal {
                     }
                 }
                 "DONE" if parts.len() == 2 => {
-                    let sid: u64 = parts[1].parse().unwrap_or(0);
+                    let Ok(sid) = parts[1].parse::<u64>() else {
+                        continue;
+                    };
                     if let Some(rec) = self.sessions.get_mut(&sid) {
                         rec.status = SessionStatus::Completed;
                     }
@@ -189,6 +223,12 @@ impl SessionWal {
         seed: u64,
         prompt_tokens: Vec<u32>,
     ) -> io::Result<()> {
+        if tenant_id.contains('|') || tenant_id.contains('\n') || tenant_id.contains('\r') {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "tenant_id contains forbidden WAL delimiter",
+            ));
+        }
         let prompt_str: Vec<String> = prompt_tokens.iter().map(|t| t.to_string()).collect();
         self.append_line(&format!(
             "INIT|{session_id}|{tenant_id}|{seed}|{}",
@@ -235,11 +275,11 @@ impl SessionWal {
 
     /// Records a worker/megakernel fault for `session_id`. Quarantines after `MAX_FAULTS`.
     pub fn record_fault(&mut self, session_id: u64) -> io::Result<SessionStatus> {
+        if !self.sessions.contains_key(&session_id) {
+            return Err(io::Error::new(io::ErrorKind::NotFound, "unknown session"));
+        }
         self.append_line(&format!("FAULT|{session_id}"))?;
-        let rec = self
-            .sessions
-            .get_mut(&session_id)
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "unknown session"))?;
+        let rec = self.sessions.get_mut(&session_id).unwrap();
         rec.fault_count += 1;
         if rec.fault_count >= MAX_FAULTS {
             rec.status = SessionStatus::QuarantinedPoisonPill;

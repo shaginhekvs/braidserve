@@ -1,256 +1,338 @@
 {
-  "kv_transfer_vs_recompute_4k_qwen36": [
+  "model": "Qwen3.6-35B-A3B (4-bit MoE)",
+  "kv_transfer_4k": [
     {
-      "fabric": "1GbE TCP (Superfluid v1 worst)",
+      "fabric": "1GbE TCP (Baseline LAN)",
       "bw_gbs": 0.115,
-      "lat_us": 300.0,
-      "recompute_ms": 1280.0,
-      "kv_fp8_mb": 320.0,
-      "raw_fp8_ms": 2717.7,
-      "pipelined_fp8_ms": 1469.7,
-      "kv_int4_mb": 176.0,
-      "raw_int4_ms": 1494.9,
-      "pipelined_int4_ms": 246.9,
-      "speedup_vs_recompute_fp8": 0.47
+      "rtt_ms": 0.3,
+      "kv_fp8_mb_decimal": 335.54,
+      "recompute_m5_ms": 2178.3,
+      "recompute_gb10_ms": 234.6,
+      "cached_migration_fp8_ms": 2918.08,
+      "cached_migration_int4_ms": 1605.08,
+      "migration_speedup_vs_m5_recompute": 0.75,
+      "migration_speedup_vs_gb10_recompute": 0.08,
+      "live_pd_exposed_handoff_fp8_ms": 2689.36
     },
     {
       "fabric": "10GbE TCP (Office LAN)",
       "bw_gbs": 1.1,
-      "lat_us": 180.0,
-      "recompute_ms": 1280.0,
-      "kv_fp8_mb": 320.0,
-      "raw_fp8_ms": 284.3,
-      "pipelined_fp8_ms": 7.3,
-      "kv_int4_mb": 176.0,
-      "raw_int4_ms": 156.4,
-      "pipelined_int4_ms": 4.1,
-      "speedup_vs_recompute_fp8": 4.5
+      "rtt_ms": 0.18,
+      "kv_fp8_mb_decimal": 335.54,
+      "recompute_m5_ms": 2178.3,
+      "recompute_gb10_ms": 234.6,
+      "cached_migration_fp8_ms": 305.22,
+      "cached_migration_int4_ms": 167.95,
+      "migration_speedup_vs_m5_recompute": 7.14,
+      "migration_speedup_vs_gb10_recompute": 0.77,
+      "live_pd_exposed_handoff_fp8_ms": 76.5
     },
     {
-      "fabric": "TB5 RDMA / JACCL (macOS 26.2+)",
+      "fabric": "TB5 RDMA / JACCL",
       "bw_gbs": 3.6,
-      "lat_us": 45.0,
-      "recompute_ms": 1280.0,
-      "kv_fp8_mb": 320.0,
-      "raw_fp8_ms": 86.9,
-      "pipelined_fp8_ms": 2.2,
-      "kv_int4_mb": 176.0,
-      "raw_int4_ms": 47.8,
-      "pipelined_int4_ms": 1.2,
-      "speedup_vs_recompute_fp8": 14.74
+      "rtt_ms": 0.045,
+      "kv_fp8_mb_decimal": 335.54,
+      "recompute_m5_ms": 2178.3,
+      "recompute_gb10_ms": 234.6,
+      "cached_migration_fp8_ms": 93.25,
+      "cached_migration_int4_ms": 51.31,
+      "migration_speedup_vs_m5_recompute": 23.36,
+      "migration_speedup_vs_gb10_recompute": 2.52,
+      "live_pd_exposed_handoff_fp8_ms": 2.38
     },
     {
       "fabric": "100GbE RoCEv2 / NIXL",
       "bw_gbs": 11.2,
-      "lat_us": 12.0,
-      "recompute_ms": 1280.0,
-      "kv_fp8_mb": 320.0,
-      "raw_fp8_ms": 27.9,
-      "pipelined_fp8_ms": 0.7,
-      "kv_int4_mb": 176.0,
-      "raw_int4_ms": 15.4,
-      "pipelined_int4_ms": 0.4,
-      "speedup_vs_recompute_fp8": 45.86
+      "rtt_ms": 0.012,
+      "kv_fp8_mb_decimal": 335.54,
+      "recompute_m5_ms": 2178.3,
+      "recompute_gb10_ms": 234.6,
+      "cached_migration_fp8_ms": 29.97,
+      "cached_migration_int4_ms": 16.49,
+      "migration_speedup_vs_m5_recompute": 72.68,
+      "migration_speedup_vs_gb10_recompute": 7.83,
+      "live_pd_exposed_handoff_fp8_ms": 0.76
     },
     {
       "fabric": "200GbE RoCEv2 / NIXL",
       "bw_gbs": 22.5,
-      "lat_us": 8.0,
-      "recompute_ms": 1280.0,
-      "kv_fp8_mb": 320.0,
-      "raw_fp8_ms": 13.9,
-      "pipelined_fp8_ms": 0.4,
-      "kv_int4_mb": 176.0,
-      "raw_int4_ms": 7.6,
-      "pipelined_int4_ms": 0.2,
-      "speedup_vs_recompute_fp8": 92.11
+      "rtt_ms": 0.008,
+      "kv_fp8_mb_decimal": 335.54,
+      "recompute_m5_ms": 2178.3,
+      "recompute_gb10_ms": 234.6,
+      "cached_migration_fp8_ms": 14.92,
+      "cached_migration_int4_ms": 8.21,
+      "migration_speedup_vs_m5_recompute": 145.99,
+      "migration_speedup_vs_gb10_recompute": 15.72,
+      "live_pd_exposed_handoff_fp8_ms": 0.38
     }
   ],
-  "kv_transfer_vs_recompute_16k_qwen36": [
+  "kv_transfer_16k": [
     {
-      "fabric": "1GbE TCP (Superfluid v1 worst)",
+      "fabric": "1GbE TCP (Baseline LAN)",
       "bw_gbs": 0.115,
-      "lat_us": 300.0,
-      "recompute_ms": 5120.0,
-      "kv_fp8_mb": 1280.0,
-      "raw_fp8_ms": 10869.9,
-      "pipelined_fp8_ms": 5877.9,
-      "kv_int4_mb": 704.0,
-      "raw_int4_ms": 5978.6,
-      "pipelined_int4_ms": 986.6,
-      "speedup_vs_recompute_fp8": 0.47
+      "rtt_ms": 0.3,
+      "kv_fp8_mb_decimal": 1342.18,
+      "recompute_m5_ms": 16566.8,
+      "recompute_gb10_ms": 1784.1,
+      "cached_migration_fp8_ms": 11671.41,
+      "cached_migration_int4_ms": 6419.41,
+      "migration_speedup_vs_m5_recompute": 1.42,
+      "migration_speedup_vs_gb10_recompute": 0.15,
+      "live_pd_exposed_handoff_fp8_ms": 9931.9
     },
     {
       "fabric": "10GbE TCP (Office LAN)",
       "bw_gbs": 1.1,
-      "lat_us": 180.0,
-      "recompute_ms": 5120.0,
-      "kv_fp8_mb": 1280.0,
-      "raw_fp8_ms": 1136.5,
-      "pipelined_fp8_ms": 28.6,
-      "kv_int4_mb": 704.0,
-      "raw_int4_ms": 625.2,
-      "pipelined_int4_ms": 15.8,
-      "speedup_vs_recompute_fp8": 4.5
+      "rtt_ms": 0.18,
+      "kv_fp8_mb_decimal": 1342.18,
+      "recompute_m5_ms": 16566.8,
+      "recompute_gb10_ms": 1784.1,
+      "cached_migration_fp8_ms": 1220.34,
+      "cached_migration_int4_ms": 671.27,
+      "migration_speedup_vs_m5_recompute": 13.58,
+      "migration_speedup_vs_gb10_recompute": 1.46,
+      "live_pd_exposed_handoff_fp8_ms": 30.68
     },
     {
-      "fabric": "TB5 RDMA / JACCL (macOS 26.2+)",
+      "fabric": "TB5 RDMA / JACCL",
       "bw_gbs": 3.6,
-      "lat_us": 45.0,
-      "recompute_ms": 5120.0,
-      "kv_fp8_mb": 1280.0,
-      "raw_fp8_ms": 347.3,
-      "pipelined_fp8_ms": 8.7,
-      "kv_int4_mb": 704.0,
-      "raw_int4_ms": 191.0,
-      "pipelined_int4_ms": 4.8,
-      "speedup_vs_recompute_fp8": 14.74
+      "rtt_ms": 0.045,
+      "kv_fp8_mb_decimal": 1342.18,
+      "recompute_m5_ms": 16566.8,
+      "recompute_gb10_ms": 1784.1,
+      "cached_migration_fp8_ms": 372.87,
+      "cached_migration_int4_ms": 205.1,
+      "migration_speedup_vs_m5_recompute": 44.43,
+      "migration_speedup_vs_gb10_recompute": 4.78,
+      "live_pd_exposed_handoff_fp8_ms": 9.37
     },
     {
       "fabric": "100GbE RoCEv2 / NIXL",
       "bw_gbs": 11.2,
-      "lat_us": 12.0,
-      "recompute_ms": 5120.0,
-      "kv_fp8_mb": 1280.0,
-      "raw_fp8_ms": 111.6,
-      "pipelined_fp8_ms": 2.8,
-      "kv_int4_mb": 704.0,
-      "raw_int4_ms": 61.4,
-      "pipelined_int4_ms": 1.5,
-      "speedup_vs_recompute_fp8": 45.87
+      "rtt_ms": 0.012,
+      "kv_fp8_mb_decimal": 1342.18,
+      "recompute_m5_ms": 16566.8,
+      "recompute_gb10_ms": 1784.1,
+      "cached_migration_fp8_ms": 119.85,
+      "cached_migration_int4_ms": 65.92,
+      "migration_speedup_vs_m5_recompute": 138.23,
+      "migration_speedup_vs_gb10_recompute": 14.89,
+      "live_pd_exposed_handoff_fp8_ms": 3.01
     },
     {
       "fabric": "200GbE RoCEv2 / NIXL",
       "bw_gbs": 22.5,
-      "lat_us": 8.0,
-      "recompute_ms": 5120.0,
-      "kv_fp8_mb": 1280.0,
-      "raw_fp8_ms": 55.6,
-      "pipelined_fp8_ms": 1.4,
-      "kv_int4_mb": 704.0,
-      "raw_int4_ms": 30.6,
-      "pipelined_int4_ms": 0.8,
-      "speedup_vs_recompute_fp8": 92.15
+      "rtt_ms": 0.008,
+      "kv_fp8_mb_decimal": 1342.18,
+      "recompute_m5_ms": 16566.8,
+      "recompute_gb10_ms": 1784.1,
+      "cached_migration_fp8_ms": 59.66,
+      "cached_migration_int4_ms": 32.82,
+      "migration_speedup_vs_m5_recompute": 277.69,
+      "migration_speedup_vs_gb10_recompute": 29.9,
+      "live_pd_exposed_handoff_fp8_ms": 1.5
     }
   ],
-  "decomposition_10x_fleet": [
-    {
-      "stage": "v1 \u00b7 Superfluid Baseline (Measured, Table 2 Run B)",
-      "pillar": "Baseline",
-      "tput_mult": 1.0,
-      "ttft_div": 1.0,
-      "tpot_div": 1.0,
-      "mechanism": "Colocated P+D, kernel-per-op runtime, TCP token-IDs only, static KV FP16, no speculative decoding.",
-      "cum_tput_mult": 1.0,
-      "est_tput_tok_s": 476.0,
-      "cum_ttft_div": 1.0,
-      "est_ttft_p50_s": 6.9,
-      "cum_tpot_div": 1.0,
-      "est_tpot_ms": 52.0
+  "fleet_roofline": {
+    "v1_calibrated_duty_factor": 0.494,
+    "coupled_ablation": [
+      {
+        "stage": "v1 Baseline (Measured)",
+        "est_tput_tok_s": 476.0,
+        "cum_tput_mult": 1.0,
+        "est_ttft_p50_s": 6.9,
+        "cum_ttft_div": 1.0
+      },
+      {
+        "stage": "+1 Persistent Megakernel",
+        "est_tput_tok_s": 732.5,
+        "cum_tput_mult": 1.54,
+        "est_ttft_p50_s": 5.111,
+        "cum_ttft_div": 1.35
+      },
+      {
+        "stage": "+2 P/D Disagg & Pipelined RDMA",
+        "est_tput_tok_s": 1190.1,
+        "cum_tput_mult": 2.5,
+        "est_ttft_p50_s": 0.452,
+        "cum_ttft_div": 15.27
+      },
+      {
+        "stage": "+3 FP8 KV & NanoFlow/TBO Overlap",
+        "est_tput_tok_s": 1514.9,
+        "cum_tput_mult": 3.18,
+        "est_ttft_p50_s": 0.251,
+        "cum_ttft_div": 27.49
+      },
+      {
+        "stage": "+4 Per-Node Online HPO & SpecDec",
+        "est_tput_tok_s": 2691.7,
+        "cum_tput_mult": 5.65,
+        "est_ttft_p50_s": 0.181,
+        "cum_ttft_div": 38.12
+      }
+    ],
+    "optimal_per_node_gamma": {
+      "Apple M3 Ultra": 4,
+      "Apple M5 Pro": 4,
+      "Apple M4 Pro": 4,
+      "Apple M1 Max": 3
     },
-    {
-      "stage": "+1 \u00b7 Persistent Megakernel Worker (MPK / Metal-CUDA Fusion)",
-      "pillar": "Megakernel",
-      "tput_mult": 1.55,
-      "ttft_div": 1.3,
-      "tpot_div": 1.58,
-      "mechanism": "Eliminates ~100 kernel launches/layer & intermediate HBM round-trips; lifts effective UMA/HBM BW util from ~52% to ~82%.",
-      "cum_tput_mult": 1.55,
-      "est_tput_tok_s": 738.0,
-      "cum_ttft_div": 1.3,
-      "est_ttft_p50_s": 5.308,
-      "cum_tpot_div": 1.58,
-      "est_tpot_ms": 32.91
+    "hpo_gamma_sweep": {
+      "Apple M3 Ultra": [
+        {
+          "gamma": 0,
+          "agg_tok_s": 689.7,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 1,
+          "agg_tok_s": 902.1,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 2,
+          "agg_tok_s": 1065.6,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 3,
+          "agg_tok_s": 1186.7,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 4,
+          "agg_tok_s": 1270.2,
+          "regime": "memory-bound"
+        }
+      ],
+      "Apple M5 Pro": [
+        {
+          "gamma": 0,
+          "agg_tok_s": 258.5,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 1,
+          "agg_tok_s": 338.1,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 2,
+          "agg_tok_s": 399.4,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 3,
+          "agg_tok_s": 444.8,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 4,
+          "agg_tok_s": 476.1,
+          "regime": "memory-bound"
+        }
+      ],
+      "Apple M4 Pro": [
+        {
+          "gamma": 0,
+          "agg_tok_s": 229.9,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 1,
+          "agg_tok_s": 300.7,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 2,
+          "agg_tok_s": 355.2,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 3,
+          "agg_tok_s": 395.6,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 4,
+          "agg_tok_s": 423.4,
+          "regime": "memory-bound"
+        }
+      ],
+      "Apple M1 Max": [
+        {
+          "gamma": 0,
+          "agg_tok_s": 336.8,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 1,
+          "agg_tok_s": 440.6,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 2,
+          "agg_tok_s": 520.4,
+          "regime": "memory-bound"
+        },
+        {
+          "gamma": 3,
+          "agg_tok_s": 522.0,
+          "regime": "compute-bound"
+        },
+        {
+          "gamma": 4,
+          "agg_tok_s": 458.6,
+          "regime": "compute-bound"
+        }
+      ]
     },
-    {
-      "stage": "+2 \u00b7 Specialist Heterogeneous P/D Disaggregation",
-      "pillar": "P/D Disagg",
-      "tput_mult": 1.65,
-      "ttft_div": 2.4,
-      "tpot_div": 1.45,
-      "mechanism": "2x GB10 (240 TFLOPS FP4) dedicated to compute-bound Prefill; 4x Apple Silicon (1.8 TB/s combined BW) dedicated to Decode. Zero P-on-D stall.",
-      "cum_tput_mult": 2.56,
-      "est_tput_tok_s": 1217.0,
-      "cum_ttft_div": 3.12,
-      "est_ttft_p50_s": 2.212,
-      "cum_tpot_div": 2.29,
-      "est_tpot_ms": 22.7
-    },
-    {
-      "stage": "+3 \u00b7 TB5 RDMA (JACCL) + 100GbE RoCEv2 (NIXL) Layer-Pipelined KV",
-      "pillar": "Fastest Network",
-      "tput_mult": 1.25,
-      "ttft_div": 1.75,
-      "tpot_div": 1.1,
-      "mechanism": "Streams FP8/INT4 KV cache layer-by-layer (3.6-11.2 GB/s, <50us lat) instead of TCP prompt recompute; cuts cross-node migration & failover waste.",
-      "cum_tput_mult": 3.2,
-      "est_tput_tok_s": 1522.0,
-      "cum_ttft_div": 5.46,
-      "est_ttft_p50_s": 1.264,
-      "cum_tpot_div": 2.52,
-      "est_tpot_ms": 20.63
-    },
-    {
-      "stage": "+4 \u00b7 NanoFlow + Two-Batch Overlap + 4-Tier KV Hierarchy",
-      "pillar": "Overlap & Mem",
-      "tput_mult": 1.42,
-      "ttft_div": 2.15,
-      "tpot_div": 1.28,
-      "mechanism": "Hides DMA/RDMA/NVMe prefetch behind GEMM (NanoFlow + TBO) and serves warm multi-turn prefixes from L2 DRAM / L3 NVMe GDS.",
-      "cum_tput_mult": 4.54,
-      "est_tput_tok_s": 2161.0,
-      "cum_ttft_div": 11.74,
-      "est_ttft_p50_s": 0.588,
-      "cum_tpot_div": 3.23,
-      "est_tpot_ms": 16.12
-    },
-    {
-      "stage": "+5 \u00b7 Workload-Aware Online HPO + Adaptive Speculative Decoding",
-      "pillar": "Workload HPO",
-      "tput_mult": 2.25,
-      "ttft_div": 1.35,
-      "tpot_div": 2.15,
-      "mechanism": "Closed-loop controller tunes (chunk_size, P:D split, KV quant, draft length gamma=0..5) to live traffic; MTP/EAGLE-3 lifts decode tok/step 2.15x in memory-bound regime.",
-      "cum_tput_mult": 10.21,
-      "est_tput_tok_s": 4862.0,
-      "cum_ttft_div": 15.85,
-      "est_ttft_p50_s": 0.435,
-      "cum_tpot_div": 6.94,
-      "est_tpot_ms": 7.5
-    }
-  ],
-  "physical_ceiling_audit": {
-    "decode_nodes_roofline": {
+    "final_node_details": {
       "Apple M3 Ultra": {
-        "agg_tok_s": 3552.9,
-        "per_user_tok_s": 222.1,
-        "tpot_ms": 4.5,
-        "regime": "memory-bound",
-        "eff_bw_pct": 84.2
+        "node": "Apple M3 Ultra",
+        "gamma": 4,
+        "expected_accepted": 2.88,
+        "weights_gb_step": 19.49,
+        "kv_gb_step": 2.68,
+        "agg_tok_s": 1270.2,
+        "tpot_ms": 12.6,
+        "regime": "memory-bound"
       },
       "Apple M5 Pro": {
-        "agg_tok_s": 1331.8,
-        "per_user_tok_s": 83.2,
-        "tpot_ms": 12.01,
-        "regime": "memory-bound",
-        "eff_bw_pct": 84.2
+        "node": "Apple M5 Pro",
+        "gamma": 4,
+        "expected_accepted": 2.88,
+        "weights_gb_step": 19.49,
+        "kv_gb_step": 2.68,
+        "agg_tok_s": 476.1,
+        "tpot_ms": 33.6,
+        "regime": "memory-bound"
       },
       "Apple M4 Pro": {
-        "agg_tok_s": 1184.3,
-        "per_user_tok_s": 74.0,
-        "tpot_ms": 13.51,
-        "regime": "memory-bound",
-        "eff_bw_pct": 84.2
+        "node": "Apple M4 Pro",
+        "gamma": 4,
+        "expected_accepted": 2.88,
+        "weights_gb_step": 19.49,
+        "kv_gb_step": 2.68,
+        "agg_tok_s": 423.4,
+        "tpot_ms": 37.79,
+        "regime": "memory-bound"
       },
       "Apple M1 Max": {
-        "agg_tok_s": 1386.7,
-        "per_user_tok_s": 86.7,
-        "tpot_ms": 11.54,
-        "regime": "compute-bound",
-        "eff_bw_pct": 84.2
+        "node": "Apple M1 Max",
+        "gamma": 3,
+        "expected_accepted": 2.61,
+        "weights_gb_step": 19.29,
+        "kv_gb_step": 2.68,
+        "agg_tok_s": 522.0,
+        "tpot_ms": 30.65,
+        "regime": "compute-bound"
       }
     },
-    "total_decode_ceiling_tok_s": 7455.7,
-    "prefill_2x_gb10_ceiling_tok_s": 44000.0
+    "physical_decode_ceiling_tok_s": 3202.7,
+    "ceiling_utilization_pct": 84.0,
+    "derived_interactive_chat_ttft_s": 0.018
   }
 }

@@ -4,11 +4,11 @@
 
 use crate::iep::{ExecutionGraph, FabricPath, StateAction};
 
-/// Zero-alloc decision-level causal trace span emitted per request (arXiv:2609.23130v1 §6.4).
-#[derive(Debug, Clone)]
+/// Zero-alloc (`Copy`) decision-level causal trace span emitted per request (arXiv:2609.23130v1 §6.4).
+#[derive(Debug, Clone, Copy)]
 pub struct DecisionTrace {
     pub request_id: u64,
-    pub chosen_node: String,
+    pub chosen_node_id: u32,
     pub chosen_graph: ExecutionGraph,
     pub state_action: StateAction,
     pub fabric: FabricPath,

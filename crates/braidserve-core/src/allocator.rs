@@ -205,14 +205,14 @@ impl SlabAllocator {
     }
 }
 
-/// Per-thread local magazine + 3-slot Epoch-Based Reclamation cache.
+/// Per-thread local magazine + monotonic Epoch-Based Reclamation queue.
 /// Steady-state `alloc` / `free_immediate` executes with ZERO atomics & ZERO locks.
 pub struct ThreadMagazine<'a> {
     global: &'a SlabAllocator,
     cap: usize,
     active: Vec<u32>,
     backup: Vec<u32>,
-    retire_buckets: [Vec<u32>; 3],
+    retire_queue: Vec<(u64, u32)>,
     local_hits: u64,
     global_refills: u64,
 }
@@ -225,7 +225,7 @@ impl<'a> ThreadMagazine<'a> {
             cap,
             active: Vec::with_capacity(cap),
             backup: Vec::with_capacity(cap),
-            retire_buckets: [Vec::new(), Vec::new(), Vec::new()],
+            retire_queue: Vec::new(),
             local_hits: 0,
             global_refills: 0,
         }
@@ -276,29 +276,34 @@ impl<'a> ThreadMagazine<'a> {
         self.backup.push(idx);
     }
 
-    /// Retires a block still referenced by an in-flight Metal/RDMA fence into EBR bucket.
+    /// Retires a block still referenced by an in-flight GPU/RDMA fence with its exact epoch
+    /// (eliminating modulo-3 epoch aliasing if reclamation is delayed across >3 epochs).
     #[inline]
     pub fn retire_deferred(&mut self, idx: u32) {
         self.global.mark_retiring(idx);
-        let slot = (self.global.current_epoch() % 3) as usize;
-        self.retire_buckets[slot].push(idx);
+        let ep = self.global.current_epoch();
+        self.retire_queue.push((ep, idx));
     }
 
-    /// Reclaims blocks from the epoch bucket that is 2 epochs behind `current_epoch`,
+    /// Reclaims blocks whose retirement epoch is at least 2 epochs behind `current_epoch`,
     /// guaranteeing all in-flight GPU/RDMA fences from that epoch have completed.
     pub fn reclaim_safe_epoch(&mut self) -> usize {
         let cur = self.global.current_epoch();
         if cur < 2 {
             return 0;
         }
-        let safe_slot = ((cur - 2) % 3) as usize;
+        let safe_cutoff = cur - 2;
         let mut reclaimed = 0;
-        let drained: Vec<u32> = self.retire_buckets[safe_slot].drain(..).collect();
-        for idx in drained {
-            // Re-mark LIVE if going back into local magazine, or return to global free-list.
-            self.global.free_global(idx);
-            reclaimed += 1;
+        let mut remaining = Vec::with_capacity(self.retire_queue.len());
+        for (ep, idx) in self.retire_queue.drain(..) {
+            if ep <= safe_cutoff {
+                self.global.free_global(idx);
+                reclaimed += 1;
+            } else {
+                remaining.push((ep, idx));
+            }
         }
+        self.retire_queue = remaining;
         reclaimed
     }
 
@@ -310,10 +315,8 @@ impl<'a> ThreadMagazine<'a> {
         while let Some(idx) = self.backup.pop() {
             self.global.free_global(idx);
         }
-        for bucket in &mut self.retire_buckets {
-            while let Some(idx) = bucket.pop() {
-                self.global.free_global(idx);
-            }
+        for (_, idx) in self.retire_queue.drain(..) {
+            self.global.free_global(idx);
         }
     }
 

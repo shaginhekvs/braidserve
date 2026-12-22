@@ -151,7 +151,7 @@ pub fn commercial_hardware_catalog() -> Vec<HardwareCaps> {
             peak_mem_bw_gbs: 1600.0,
             peak_compute_tflops_fp4: 918.0,
             capacity_gb: 32.0,
-            native_fabric: FabricPath::Roce100GbNixl, // ICI within slice; DCN/RDMA across
+            native_fabric: FabricPath::TpuIci, // ICI within slice; falls back to NoiseTcp cross-vendor
             native_fabric_bw_gbs: 25.0,
             native_fabric_lat_ms: 0.008,
             supports_diffusion_dag: true,
@@ -202,7 +202,7 @@ pub fn commercial_hardware_catalog() -> Vec<HardwareCaps> {
             peak_mem_bw_gbs: 21_000_000.0, // 21 PB/s on-wafer SRAM bandwidth
             peak_compute_tflops_fp4: 125_000.0,
             capacity_gb: 44.0, // 44 GB on-wafer SRAM + external MemoryX
-            native_fabric: FabricPath::Roce100GbNixl, // SwarmX fabric
+            native_fabric: FabricPath::CerebrasSwarmX, // SwarmX fabric; falls back to NoiseTcp cross-vendor
             native_fabric_bw_gbs: 25.0,
             native_fabric_lat_ms: 0.005,
             supports_diffusion_dag: true,

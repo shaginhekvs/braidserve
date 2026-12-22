@@ -24,12 +24,11 @@ Modern AI serving has outgrown single-tier, homogeneous clusters: real deploymen
 
 | Evaluation Tier | Workload / Primitive | Baseline | BraidServe | Speedup |
 | :--- | :--- | :---: | :---: | :---: |
-| **Live HTTP/SSE (Apple M1 Pro, Qwen2.5-1.5B)** | Interactive Chat behind 8 Agents (p50 TTFT) | `mlx_lm.server` 27.79 s | **0.23 s** | **119.1×** |
-| **Live HTTP/SSE (Apple M1 Pro, Qwen2.5-1.5B)** | 16-Agent 2,048-Token Shared-Prefix Burst | `mlx_lm.server` 55.94 s | **9.64 s** | **5.80×** |
-| **Live Recursive Feedback (Apple M1 Pro Metal)** | 16-Req Fuzzy/Mixed Trace (Qwen2.5-1.5B / 3B) | Static OFF 38.3 s / 76.2 s | **12.9 s / 25.1 s** | **2.98×–3.04×** |
-| **Live PyTorch MPS GPU (125.9M GQA + 4L DiT)** | Chat/8Ag · 16Ag Cascade · 1-User · AR vs DiT | FIFO MPS | **BraidServe QoS** | **3.55×–40.3×** |
-| **Rust Control Plane (Apple M1 Pro, 8T)** | Magazine Slab · Diffusion Bump · 1-User Bypass | Mutex / Heap / Mixed | **2,486 Mops/s · 0.42 µs · 4.3 ns** | **13.4×–61.4×** |
-| **Audited 6-Node Heterogeneous Roofline** | 64-User Fleet Throughput &amp; p50 TTFT | Superfluid v1 (476 tok/s, 6.90 s) | **4,862 tok/s · 0.44 s** | **10.2× / 15.9×** |
+| **Live HTTP/SSE (`BraidServe-MLX`, Qwen2.5-1.5B, N=3)** | Interactive Chat behind 8 Agents (TTFT) | `mlx_lm.server` 29.97 s mean (27.79 s p50) | **0.35 ± 0.21 s mean (0.23 s p50)** | **86.6× mean / 119.1× p50** |
+| **Live HTTP/SSE (`BraidServe-MLX`, Qwen2.5-1.5B, N=3)** | 16-Agent 2,048-Token Shared-Prefix Burst | `mlx_lm.server` 55.94 s p50 | **9.64 s p50** | **5.80×** |
+| **Live 3-Arm Self-Healing (Apple M1 Pro Metal)** | 16-Req Fuzzy-Footer Trace (Qwen2.5-1.5B / 3B) | Cold Static 36.5 s / 69.8 s | **12.1 s / 21.1 s** *(73–79% of Oracle)* | **3.03×–3.30× recovery** |
+| **Rust Control Plane (`braidserve-core`, M1 Pro, 8T)** | Magazine Slab · Diffusion Bump · 1-User Bypass | Mutex / Heap / Mixed | **2,486 Mops/s · 0.42 µs · 4.3 ns** | **13.4×–61.4×** |
+| **Coupled 6-Node MoE Roofline *(Modeled)*** | 64-User Fleet Throughput &amp; p50 TTFT | Superfluid v1 (476 tok/s, 6.90 s) | **2,692 tok/s · 0.18 s** *(84% of 3,203 ceiling)* | **5.65× / 38.1× *(modeled)*** |
 
 ![BraidServe Stepwise Optimization & Recursive Self-Healing Progression](paper/figures/fig6_step_progression.png)
 

@@ -36,7 +36,7 @@ import mlx.core as mx
 import mlx_lm
 from mlx_lm.models.cache import KVCache, make_prompt_cache
 
-SCRATCH = Path("/Users/keshavsingh/.gemini/antigravity/brain/14740cb2-e3d3-49a5-b610-8f514b40c5eb/scratch")
+BENCH_DIR = Path(__file__).resolve().parent
 
 BASE_REPO_CONTEXT = "\n".join(
     f"File src/mod_{i:03d}.rs: Implements lock-free magazine slab allocation, "
@@ -174,22 +174,33 @@ class FeedbackController:
                 })
 
 
-def run_trace_on_model(model_name: str, draft_model, trace: list, feedback_enabled: bool, wal_path: Path):
-    """Runs the full fuzzy/mixed E2E trace live on Apple M1 Pro Metal GPU."""
+def run_trace_on_model(model_name: str, draft_model, trace: list, mode: str, wal_path: Path):
+    """
+    Runs the 16-request fuzzy-footer / mixed E2E trace live on Apple M1 Pro Metal GPU.
+    Modes:
+      - "cold_static": Misconfigured cold-start static (exact-hash only, spec_gamma=4)
+      - "self_healing": Starts identically misconfigured, activates closed-loop feedback
+      - "tuned_oracle": Hand-tuned static oracle (token-LCP ON, spec_gamma=0)
+    Zero synthetic dummy_chunk work; pure post-TTFT decode timing on both A/B arms.
+    """
     model, tokenizer = mlx_lm.load(model_name)
-    ctrl = FeedbackController(enabled=feedback_enabled)
+    ctrl = FeedbackController(enabled=(mode == "self_healing"))
+    if mode == "tuned_oracle":
+        ctrl.use_fuzzy_lcp = True
+        ctrl.chunk_size = 128
+        ctrl.spec_gamma = 0
 
-    # Warmup 1 short call to compile Metal shaders
     for _ in mlx_lm.stream_generate(model, tokenizer, prompt="Hello", max_tokens=4):
         pass
 
     wal = open(wal_path, "w", buffering=1)
-    exact_cache = {}   # sha256(sys_prompt) -> (len, KVCache)
-    radix_pool = []    # list of (token_ids, KVCache) for token-level LCP matching
+    exact_cache = {}
+    radix_pool = []
 
     t_all_start = time.perf_counter()
     interactive_ttfts = []
     agent_ttfts = []
+    per_request = []
     reused_tokens_total = 0
     prompt_tokens_total = 0
     output_tokens_total = 0
@@ -208,7 +219,6 @@ def run_trace_on_model(model_name: str, draft_model, trace: list, feedback_enabl
         prefill_pos = 0
         hit = False
 
-        # --- 1. Prefix Cache Lookup (Exact-Only vs. Feedback-Enabled Token-Level LCP Radix) ---
         if qos == "agent":
             sys_key = hashlib.sha256(msgs[0]["content"].encode("utf-8")).hexdigest()[:16]
             if sys_key in exact_cache:
@@ -217,7 +227,6 @@ def run_trace_on_model(model_name: str, draft_model, trace: list, feedback_enabl
                 prefill_pos = p_len
                 hit = True
             elif ctrl.use_fuzzy_lcp and radix_pool:
-                # Find longest common token prefix across radix pool!
                 best_lcp = 0
                 best_kv = None
                 for c_ids, c_kv in radix_pool:
@@ -232,50 +241,43 @@ def run_trace_on_model(model_name: str, draft_model, trace: list, feedback_enabl
             ctrl.record_prefix_lookup(hit, item["id"])
             reused_tokens_total += prefill_pos
 
-        # --- 2. Simulate arriving interactive chat waiting for 1 in-flight chunk of size ctrl.chunk_size ---
-        if qos == "interactive":
-            # Measure real in-flight chunk wait cost on Metal GPU (1 chunk of an ongoing agent prefill!)
-            dummy_chunk = mx.array(full_ids[: min(len(full_ids), 16)] * max(1, ctrl.chunk_size // max(1, min(len(full_ids), 16))))[: ctrl.chunk_size][None]
-            tmp_c = make_prompt_cache(model)
-            _ = model(dummy_chunk, cache=tmp_c)
-            mx.eval([c.state for c in tmp_c])
-
-        # --- 3. Prefill remaining uncached tokens + Generate ---
         if cache is None:
             cache = make_prompt_cache(model)
             prefill_pos = 0
 
-        # Choose speculative decoding based on online A/B probe & feedback controller
         use_spec = False
         if qos in ("interactive", "completion"):
-            if not feedback_enabled:
-                use_spec = True  # Static always-ON
+            if mode == "cold_static":
+                use_spec = True
+            elif mode == "tuned_oracle":
+                use_spec = False
             else:
                 if ctrl.spec_probe_tok_s is None:
-                    use_spec = True   # Probe 1: with draft
+                    use_spec = True
                 elif ctrl.base_probe_tok_s is None:
-                    use_spec = False  # Probe 2: without draft (A/B compare!)
+                    use_spec = False
                 else:
                     use_spec = ctrl.spec_gamma > 0
 
         emitted_text = []
         emitted_toks = []
         ttft_ms = None
+        t_first_tok = None
 
         if use_spec:
-            t_dec = time.perf_counter()
             for resp in mlx_lm.stream_generate(
                 model, tokenizer, prompt=full_ids, max_tokens=max_toks,
                 draft_model=draft_model, num_draft_tokens=ctrl.spec_gamma,
             ):
                 if ttft_ms is None:
-                    ttft_ms = (time.perf_counter() - t_req) * 1000.0
+                    t_first_tok = time.perf_counter()
+                    ttft_ms = (t_first_tok - t_req) * 1000.0
                 emitted_text.append(resp.text)
                 emitted_toks.append(resp.token)
-            dec_s = max(time.perf_counter() - t_dec, 1e-6)
-            ctrl.record_decode_probe(True, len(emitted_toks) / dec_s, item["id"])
+            dec_s = max(time.perf_counter() - (t_first_tok or t_req), 1e-6)
+            pure_dec_tok_s = max(len(emitted_toks) - 1, 1) / dec_s
+            ctrl.record_decode_probe(True, pure_dec_tok_s, item["id"])
         else:
-            # Prefill remaining uncached prompt tokens in chunks (leaving final token for generation)
             prefill_end = max(prefill_pos, len(full_ids) - 1)
             pos = prefill_pos
             while pos < prefill_end:
@@ -285,7 +287,6 @@ def run_trace_on_model(model_name: str, draft_model, trace: list, feedback_enabl
                 mx.eval([c.state for c in cache])
                 pos = end
 
-            # Save into radix_pool (keep up to 4 most recent long prefixes) & exact_cache
             if qos == "agent" and len(full_ids) > 512:
                 sys_key = hashlib.sha256(msgs[0]["content"].encode("utf-8")).hexdigest()[:16]
                 saved_len = prefill_end
@@ -293,19 +294,20 @@ def run_trace_on_model(model_name: str, draft_model, trace: list, feedback_enabl
                     radix_pool.append((full_ids[:saved_len], clone_and_trim_kv(cache, saved_len)))
                 exact_cache[sys_key] = (saved_len, clone_and_trim_kv(cache, saved_len))
 
-            t_dec = time.perf_counter()
             for resp in mlx_lm.stream_generate(
                 model, tokenizer, prompt=[full_ids[-1]], max_tokens=max_toks, prompt_cache=cache
             ):
                 if ttft_ms is None:
-                    ttft_ms = (time.perf_counter() - t_req) * 1000.0
+                    t_first_tok = time.perf_counter()
+                    ttft_ms = (t_first_tok - t_req) * 1000.0
                 emitted_text.append(resp.text)
                 emitted_toks.append(resp.token)
-            dec_s = max(time.perf_counter() - t_dec, 1e-6)
+            dec_s = max(time.perf_counter() - (t_first_tok or t_req), 1e-6)
+            pure_dec_tok_s = max(len(emitted_toks) - 1, 1) / dec_s
             if qos in ("interactive", "completion"):
-                ctrl.record_decode_probe(False, len(emitted_toks) / dec_s, item["id"])
+                ctrl.record_decode_probe(False, pure_dec_tok_s, item["id"])
 
-        # E2E Verification + Durable WAL fsync
+        req_wall_ms = (time.perf_counter() - t_req) * 1000.0
         full_out = "".join(emitted_text)
         assert len(emitted_toks) > 0 and len(full_out) > 0, f"Empty output on req {item['id']}"
         wal.write(f"DONE|{item['id']}|{qos}|{len(emitted_toks)}\n")
@@ -315,27 +317,39 @@ def run_trace_on_model(model_name: str, draft_model, trace: list, feedback_enabl
 
         if qos == "interactive":
             interactive_ttfts.append(ttft_ms)
-            ctrl.record_interactive_ttft(ttft_ms, item["id"])
         elif qos == "agent":
             agent_ttfts.append(ttft_ms)
 
+        per_request.append({
+            "req_id": item["id"],
+            "qos": qos,
+            "ttft_ms": round(ttft_ms, 1),
+            "wall_ms": round(req_wall_ms, 1),
+            "reused_tokens": prefill_pos,
+            "output_tokens": len(emitted_toks),
+            "pure_decode_tok_s": round(pure_dec_tok_s, 1),
+            "used_spec": use_spec,
+        })
+
     total_ms = (time.perf_counter() - t_all_start) * 1000.0
     wal.close()
+    del model
+    mx.clear_cache()
 
     return {
         "model": model_name,
-        "feedback_enabled": feedback_enabled,
+        "mode": mode,
         "requests_total": len(trace),
         "e2e_passed": e2e_passed,
         "total_wall_ms": round(total_ms, 1),
-        "effective_total_tok_s": round((prompt_tokens_total + output_tokens_total) / (total_ms / 1000.0), 1),
+        "output_tok_s": round(output_tokens_total / (total_ms / 1000.0), 1),
+        "effective_prompt_plus_decode_tok_s": round((prompt_tokens_total + output_tokens_total) / (total_ms / 1000.0), 1),
         "interactive_ttft_p50_ms": round(statistics.median(interactive_ttfts), 1),
-        "interactive_ttft_last_ms": round(interactive_ttfts[-1], 1),
         "agent_ttft_p50_ms": round(statistics.median(agent_ttfts), 1),
         "prefix_reuse_pct": round(100.0 * reused_tokens_total / max(1, prompt_tokens_total), 1),
-        "final_chunk_size": ctrl.chunk_size,
         "final_spec_gamma": ctrl.spec_gamma,
         "feedback_events": ctrl.events,
+        "per_request": per_request,
     }
 
 
@@ -349,30 +363,44 @@ def main():
     report = {
         "hardware": "Apple M1 Pro (16 GB UMA, Metal GPU, mlx-lm 0.31.3)",
         "trace_size_per_model": len(trace),
+        "workload_mix": "10 fuzzy-footer agent (62.5%), 4 interactive chat (25.0%), 2 completion (12.5%)",
         "models": [],
     }
     for m in models:
-        print(f"\n=== Model: {m} | Mode: Static (Feedback OFF) ===", flush=True)
-        r_off = run_trace_on_model(m, draft_model, trace, False, SCRATCH / "wal_off.log")
-        print(f"  Static total={r_off['total_wall_ms']} ms | inter_p50={r_off['interactive_ttft_p50_ms']} ms | reuse={r_off['prefix_reuse_pct']}%", flush=True)
+        print(f"\n=== Model: {m} | Mode: cold_static ===", flush=True)
+        r_cold = run_trace_on_model(m, draft_model, trace, "cold_static", BENCH_DIR / "wal_cold.log")
+        print(f"  cold_static total={r_cold['total_wall_ms']} ms | agent_p50={r_cold['agent_ttft_p50_ms']} ms | reuse={r_cold['prefix_reuse_pct']}%", flush=True)
 
-        print(f"=== Model: {m} | Mode: Closed-Loop (Feedback ON) ===", flush=True)
-        r_on = run_trace_on_model(m, draft_model, trace, True, SCRATCH / "wal_on.log")
-        print(f"  Feedback total={r_on['total_wall_ms']} ms | inter_p50={r_on['interactive_ttft_p50_ms']} ms | reuse={r_on['prefix_reuse_pct']}% | events={len(r_on['feedback_events'])}", flush=True)
+        print(f"=== Model: {m} | Mode: self_healing ===", flush=True)
+        r_heal = run_trace_on_model(m, draft_model, trace, "self_healing", BENCH_DIR / "wal_heal.log")
+        print(f"  self_healing total={r_heal['total_wall_ms']} ms | agent_p50={r_heal['agent_ttft_p50_ms']} ms | reuse={r_heal['prefix_reuse_pct']}% | events={len(r_heal['feedback_events'])}", flush=True)
+
+        print(f"=== Model: {m} | Mode: tuned_oracle ===", flush=True)
+        r_oracle = run_trace_on_model(m, draft_model, trace, "tuned_oracle", BENCH_DIR / "wal_oracle.log")
+        print(f"  tuned_oracle total={r_oracle['total_wall_ms']} ms | agent_p50={r_oracle['agent_ttft_p50_ms']} ms | reuse={r_oracle['prefix_reuse_pct']}%", flush=True)
 
         report["models"].append({
             "model": m,
-            "feedback_off": r_off,
-            "feedback_on": r_on,
-            "wall_speedup_x": round(r_off["total_wall_ms"] / r_on["total_wall_ms"], 2),
-            "interactive_ttft_speedup_x": round(r_off["interactive_ttft_p50_ms"] / r_on["interactive_ttft_p50_ms"], 2),
-            "agent_ttft_speedup_x": round(r_off["agent_ttft_p50_ms"] / r_on["agent_ttft_p50_ms"], 2),
+            "cold_static": r_cold,
+            "self_healing": r_heal,
+            "tuned_oracle": r_oracle,
+            "recovery_vs_cold_wall_x": round(r_cold["total_wall_ms"] / r_heal["total_wall_ms"], 2),
+            "oracle_parity_pct": round(100.0 * r_oracle["total_wall_ms"] / r_heal["total_wall_ms"], 1),
+            "agent_ttft_recovery_x": round(r_cold["agent_ttft_p50_ms"] / r_heal["agent_ttft_p50_ms"], 2),
         })
 
-    out_path = SCRATCH / "feedback_loop_e2e_results.json"
-    out_path.write_text(json.dumps(report, indent=2))
-    print("\n=== FINAL MULTI-MODEL FEEDBACK LOOP SUMMARY ===", flush=True)
-    print(json.dumps(report, indent=2), flush=True)
+    for f in ("wal_cold.log", "wal_heal.log", "wal_oracle.log"):
+        p = BENCH_DIR / f
+        if p.exists():
+            p.unlink()
+
+    out_path = BENCH_DIR / "feedback_loop_e2e_results.json"
+    out_path.write_text(json.dumps(report, indent=2) + "\n")
+    print("\n=== CLEAN 3-ARM SELF-HEALING SUMMARY ===", flush=True)
+    for row in report["models"]:
+        print(row["model"], "recovery_x=", row["recovery_vs_cold_wall_x"],
+              "oracle_parity=", row["oracle_parity_pct"], "%",
+              "agent_ttft_x=", row["agent_ttft_recovery_x"], flush=True)
 
 
 if __name__ == "__main__":

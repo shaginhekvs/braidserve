@@ -1,0 +1,23 @@
+{
+  "campaign_id": "neurips-adversarial-audit",
+  "optimization_target": "artifact",
+  "artifact_paths": [
+    "paper/main.tex",
+    "paper/claims.json",
+    "paper/generate_figures.py",
+    "paper/index.html",
+    "docs/index.html",
+    "README.md"
+  ],
+  "goal": "Eliminate all significant mathematical, proof, empirical, and claims/scope fallacies in the BraidServe paper through adversarial NeurIPS review rounds until no Major/Critical fallacy remains.",
+  "max_trials": 4,
+  "reserved_confirmation_trials": 1,
+  "severity_scale": ["CRITICAL", "MAJOR", "MINOR"],
+  "stopping_criterion": "Zero CRITICAL and zero MAJOR fallacies remaining upon independent re-audit, with 31/31 tests passing and ZERO_OVERFULL_HBOXES.",
+  "personas": [
+    "Math & Roofline Auditor",
+    "Proofs, Rust Core & Security Auditor",
+    "Empirical Benchmarks & Methodology Auditor",
+    "NeurIPS Area Chair & Claims Critic"
+  ]
+}

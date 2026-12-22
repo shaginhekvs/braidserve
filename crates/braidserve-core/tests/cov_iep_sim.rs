@@ -278,7 +278,7 @@ fn cov_iep_claim_registry_release_and_partial_sweep() {
         Err(SecurityError::CrossTenantAccessDenied)
     );
     let mut bad = c2.clone();
-    bad.mac ^= 1;
+    bad.mac[0] ^= 1;
     assert_eq!(
         reg.verify_handoff(&bad, "tenant_a"),
         Err(SecurityError::ForgedClaimCheckMac)
@@ -370,7 +370,7 @@ fn cov_sim_calibrator_flow_gate_simulator_and_decision_trace() {
     // Construct DecisionTrace and read all fields so no dead-code warnings occur
     let trace = DecisionTrace {
         request_id: 42,
-        chosen_node: "node-c".to_string(),
+        chosen_node_id: 3,
         chosen_graph: ExecutionGraph::DisaggregatedPD,
         state_action: StateAction::PeerRdmaTransfer,
         fabric: FabricPath::Roce100GbNixl,
@@ -379,9 +379,9 @@ fn cov_sim_calibrator_flow_gate_simulator_and_decision_trace() {
         rollout_revision: 5,
         used_drift_fallback: fb_drift,
     };
-    let trace_clone = trace.clone();
+    let trace_clone = trace;
     assert_eq!(trace_clone.request_id, 42);
-    assert_eq!(trace_clone.chosen_node, "node-c");
+    assert_eq!(trace_clone.chosen_node_id, 3);
     assert_eq!(trace_clone.chosen_graph, ExecutionGraph::DisaggregatedPD);
     assert_eq!(trace_clone.state_action, StateAction::PeerRdmaTransfer);
     assert_eq!(trace_clone.fabric, FabricPath::Roce100GbNixl);

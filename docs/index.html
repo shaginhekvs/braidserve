@@ -281,11 +281,11 @@
       <div>
         <div class="pill">
           <span class="pill-dot"></span>
-          <span>31/31 Proofs · 100.00% LLVM Coverage · 6-Vendor HAL</span>
+          <span>31/31 Automated Tests · 100.00% LLVM Coverage · 6-Vendor HAL Contract</span>
         </div>
         <h1>The <span class="grad-text">Recursive Self-Healing</span> Control Plane for Heterogeneous AI Serving.</h1>
         <p class="hero-sub">
-          Serve <strong>multi-tiered workloads</strong>—interactive chat, autonomous agents, batch jobs, Non-AR diffusion, and multimodal encoders—across <strong>heterogeneous hardware</strong> (NVIDIA, AMD, Google TPU, Cerebras, Apple Silicon, ARM64) with lock-free Rust allocators, sub-200 ms cold starts, and zero-duplicate ARIES WAL failover.
+          Serve <strong>multi-tiered workloads</strong>—interactive chat, autonomous agents, batch jobs, Non-AR diffusion, and multimodal encoders—across <strong>heterogeneous hardware</strong> (NVIDIA, AMD, Google TPU, Cerebras, Apple Silicon, ARM64) with lock-free Rust allocators, RFC 2104 HMAC-SHA256 claim checks, CRC32 WAL failover, and an analytical sub-200 ms cold-start budget.
         </p>
         <div class="cta-row">
           <a class="btn-primary" href="#docs">Get Started →</a>
@@ -313,24 +313,24 @@
 <div class="container">
   <div class="kpi-strip">
     <div class="kpi-card">
-      <div class="kpi-val">119.1×</div>
-      <div class="kpi-lbl">Lower interactive chat TTFT vs. official <code>mlx_lm.server</code> behind 8 busy agents (27.79 s → 0.23 s)</div>
+      <div class="kpi-val">86.6×</div>
+      <div class="kpi-lbl">Mean (119.1× p50) lower chat TTFT vs. <code>mlx_lm.server</code> behind 8 agents (N=3, Python/MLX prototype)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">61.4×</div>
-      <div class="kpi-lbl">Lock-free magazine slab throughput at 8 threads vs. global mutex pool (2,485.8 Mops/s)</div>
+      <div class="kpi-lbl">Lock-free magazine slab throughput at 8 threads vs. global mutex pool (2,485.8 Mops/s, Rust core)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">3.04×</div>
-      <div class="kpi-lbl">Additional live Metal E2E speedup on fuzzy/mixed traces when recursive feedback activates</div>
+      <div class="kpi-val">3.30×</div>
+      <div class="kpi-lbl">Live Metal self-healing recovery from cold misconfig (Qwen2.5-3B; 73–79% of hand-tuned oracle)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">10.2×</div>
-      <div class="kpi-lbl">Audited 6-node heterogeneous fleet throughput gain (476 → 4,862 tok/s, 65% of roofline)</div>
+      <div class="kpi-val">5.65×*</div>
+      <div class="kpi-lbl"><em>Modeled</em> coupled 6-node MoE roofline gain (476 → 2,692 tok/s, 84% of 3,203 tok/s ceiling)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">100.0%</div>
-      <div class="kpi-lbl">LLVM 23 line &amp; function coverage across all 6 core Rust modules (31/31 tests passing)</div>
+      <div class="kpi-lbl">LLVM 23 line &amp; function coverage across all 6 core Rust modules (31/31 automated tests)</div>
     </div>
   </div>
 </div>
@@ -350,8 +350,8 @@
       </div>
       <div class="step-card">
         <span class="step-num">02 · Slab &amp; 6-Vendor HAL</span>
-        <h3>Lock-Free Memory &amp; Universal Hardware HAL</h3>
-        <p>Per-thread ABA-safe magazines with 3-epoch EBR protect RDMA KV slabs, an <code>O(1)</code> bump arena resets diffusion scratchpads in 0.42 µs, and <code>AcceleratorBackend</code> runs Day-0 across TPU, NVIDIA, AMD, Cerebras, Metal, and Ampere.</p>
+        <h3>Lock-Free Memory &amp; Hardware-Agnostic HAL</h3>
+        <p>Per-thread ABA-safe magazines with monotonic 2-epoch EBR protect RDMA KV slab indices, an <code>O(1)</code> bump arena resets diffusion scratchpads in 0.42 µs, and <code>AcceleratorBackend</code> validates static-shape bucketing across six commercial vendor profiles.</p>
       </div>
       <div class="step-card">
         <span class="step-num">03 · Recursive Healing</span>
@@ -388,12 +388,12 @@
       <div class="card">
         <span class="card-tag">Unified Scheduling</span>
         <h3>AR + Non-AR Diffusion Walk Graphs</h3>
-        <p>Step-preemptible denoising ticks (<code>t → t-1</code>) run exclusively in tick slack behind interactive AR decode—cutting AR chat stall behind a 20-step DiT job by 16.8×.</p>
+        <p>Step-preemptible denoising ticks (<code>t → t-1</code>) run exclusively in tick slack behind interactive AR decode, paired with an <code>O(1)</code> bump arena that cuts 64-tensor diffusion step allocation by 13.4×.</p>
       </div>
       <div class="card">
-        <span class="card-tag">Elasticity</span>
-        <h3>Sub-200 ms Cold Start &amp; &lt;100 ms P↔D Flips</h3>
-        <p>AOT megakernel binaries (~40 ms), daemon-owned pre-registered RDMA slabs (&lt;5 ms), and Layer-0 NVMe streaming eliminate 15–120 s <code>torch.compile</code> stalls.</p>
+        <span class="card-tag">Analytical Budget</span>
+        <h3>Sub-200 ms Cold-Start Design Budget</h3>
+        <p>Analytical target combining AOT megakernel binaries (~40 ms), daemon-owned pre-registered RDMA slabs (&lt;5 ms), and Layer-0 NVMe streaming (~70 ms) to avoid 15–120 s compilation stalls.</p>
       </div>
       <div class="card">
         <span class="card-tag">Regression Prevention</span>
@@ -415,10 +415,9 @@
       <button class="g-tab active" data-fig="step">Step Progression</button>
       <button class="g-tab" data-fig="arch">System Architecture</button>
       <button class="g-tab" data-fig="fbarch">Self-Healing Loops</button>
-      <button class="g-tab" data-fig="mlx">vs. mlx_lm &amp; MPS GPU</button>
-      <button class="g-tab" data-fig="feedback">Live Feedback (+3.0×)</button>
+      <button class="g-tab" data-fig="mlx">Live MLX &amp; 3-Arm Healing</button>
       <button class="g-tab" data-fig="micro">Rust Allocators (61.4×)</button>
-      <button class="g-tab" data-fig="roofline">6-Node 10.2× Roofline</button>
+      <button class="g-tab" data-fig="roofline">Coupled 6-Node MoE Roofline</button>
     </div>
     <div class="gallery-frame">
       <img id="galleryImg" src="assets/fig6_step_progression.png" alt="BraidServe figure">
@@ -488,18 +487,14 @@ arena.<span class="fn">reset</span>(); <span class="cmt">// O(1) pointer reset o
 <span class="kw">let</span> padded = <span class="fn">adapt_shape</span>(<span class="num">19</span>, tpu.shape_mode); <span class="cmt">// -> 32</span>
 <span class="kw">let</span> link = <span class="fn">negotiate_transport</span>(&amp;gb10, &amp;m3);   <span class="cmt">// -> Rdma100GbE / NoiseTcp</span>`,
 
-  feedback: `<span class="cmt">// Live 3-Level Recursive Self-Healing triggers (Apple M1 Pro Metal)</span>
+  feedback: `<span class="cmt">// Clean 3-arm live Metal self-healing triggers (zero dummy_chunk)</span>
 <span class="cmt">// Req 1: exact_prefix_hit_rate = 0.00 &lt; 0.40</span>
-controller.<span class="fn">apply</span>(Action::<span class="fn">EnableTokenLcpRadixTrim</span>);
-<span class="cmt">// -> Fuzzy prefix reuse: 0.0% -> 76.1% | Agent TTFT: 22.7x faster (3B)</span>
+controller.<span class="fn">apply</span>(Action::<span class="fn">EnableTokenLcpPrefixTrim</span>);
+<span class="cmt">// -&gt; Fuzzy-footer reuse: 0.0% -&gt; 76.1% | Agent p50 TTFT: 22.7x faster (3B)</span>
 
-<span class="cmt">// Req 3: interactive_ttft_ewma = 2088.9ms &gt; 220ms SLO</span>
-controller.<span class="fn">apply</span>(Action::<span class="fn">TightenChunkSize</span>(<span class="num">1024</span>, <span class="num">128</span>));
-<span class="cmt">// -> Interactive p50 TTFT: 4.36x faster (2039ms -> 468ms)</span>
-
-<span class="cmt">// Req 5: online A/B probe detects spec_tok_s (24.4) &lt; base (56.7)</span>
+<span class="cmt">// Req 5: pure post-TTFT decode A/B probe detects spec (37.6) &lt; base (73.9 tok/s)</span>
 controller.<span class="fn">apply</span>(Action::<span class="fn">SetSpeculativeGamma</span>(<span class="num">0</span>));
-<span class="cmt">// -> Decode speed +2.32x | Total wall-clock: 3.04x faster (76.2s -> 25.1s)</span>`,
+<span class="cmt">// -&gt; Pure decode +1.97x | Wall recovery: 3.30x (69.8s -&gt; 21.1s, 73.2% of Oracle)</span>`,
 
   make: `<span class="cmt"># Clone and verify all 31 concurrency, 6-vendor HAL &amp; WAL proofs</span>
 git clone https://github.com/shaginhekvs/braidserve.git
@@ -514,31 +509,27 @@ cd braidserve
 const FIGURES = {
   step: {
     src: "assets/fig6_step_progression.png",
-    cap: "Figure 7: Stepwise progression across architectural optimizations (6-node roofline: 15.85× p50 TTFT, 10.21× fleet throughput, 6.94× TPOT) and live Apple M1 Pro Metal recursive self-healing triggers (R1: 22.7× agent TTFT, R3: 4.36× chat TTFT, R5: 2.32× decode recovery)."
+    cap: "Figure 6: (a) Modeled coupled 6-node MoE roofline progression (38.1× 64-user p50 TTFT, 5.65× fleet throughput); (b) directly measured per-request cumulative wall-clock speedup on Apple M1 Pro Metal showing Self-Healing converging toward the hand-tuned Static Oracle."
   },
   arch: {
     src: "assets/fig1_architecture.png",
-    cap: "Figure 1: BraidServe's six-stage architecture unifying independently scaled multimodal encoders, a lock-free Rust IEP control plane, daemon-owned slabs/WAL, and a universal 6-vendor HAL for AR and Non-AR megakernel specialists."
+    cap: "Figure 1: BraidServe's six-stage architecture unifying independently scaled multimodal encoders, a lock-free Rust IEP control plane, daemon-owned slab/WAL management, and a hardware-agnostic 6-vendor HAL contract."
   },
   fbarch: {
     src: "assets/fig_feedback_architecture.png",
-    cap: "Figure 2: Three nested recursive self-healing loops (Inner ms execution, Middle s process/fabric, Outer s–min meta-control) closed over a single telemetry and ARIES WAL substrate."
+    cap: "Figure 2: Three nested recursive self-healing loops (Inner ms execution, Middle s process/fabric, Outer s–min meta-control) closed over a single telemetry and CRC32 WAL substrate."
   },
   mlx: {
     src: "assets/fig4_m1pro_gpu_bench.png",
-    cap: "Figure 4: Live Apple M1 Pro benchmarks—119.1× lower interactive TTFT vs. official mlx_lm.server (0.31.3) behind 8 busy agents, 5.8× shared-prefix burst, and 3.55×–40.3× gains across live PyTorch MPS GPU workloads."
-  },
-  feedback: {
-    src: "assets/fig5_feedback_loop.png",
-    cap: "Figure 5: Activating live closed-loop feedback on a 16-request fuzzy/mixed E2E trace yields an additional 2.98×–3.04× wall-clock speedup across Qwen2.5-1.5B and Qwen2.5-3B on Apple M1 Pro Metal."
+    cap: "Figure 4: Live Apple M1 Pro pre-trained Qwen2.5 benchmarks—(a) vs. official mlx_lm.server (0.31.3, N=3, mean ± SD: 86.6× mean / 119.1× p50 chat TTFT, 5.80× prefix burst), (b) clean 3-arm self-healing recovery (3.03×–3.30× vs. cold static, 73–79% of tuned oracle), (c) fuzzy-footer agent p50 TTFT (16.5×–22.7×)."
   },
   micro: {
     src: "assets/fig2_microbenchmarks.png",
-    cap: "Figure 3: Measured Rust control-plane primitives on Apple M1 Pro—61.4× 8-thread magazine slab throughput (2,485.8 Mops/s), 13.4× diffusion bump arena (0.42 µs/step), and 17.9× single-user fast-path bypass (4.3 ns/tick)."
+    cap: "Figure 3: Measured Rust control-plane primitives on Apple M1 Pro—61.4× 8-thread magazine slab throughput (2,485.8 Mops/s), 13.4× diffusion bump arena (0.42 µs/step), and 17.8× single-user fast-path bypass (4.3 ns/tick)."
   },
   roofline: {
     src: "assets/fig3_serving_roofline.png",
-    cap: "Figure 6: Audited 10.2× 6-node heterogeneous roofline progression (476 → 4,862 tok/s, strictly below the 7,456 tok/s decode ceiling) and 15×–46× layer-pipelined RDMA KV transfer crossover."
+    cap: "Figure 5: Coupled physical MoE roofline model (5.65× strictly below the 3,203 tok/s MoE ceiling), algebraic proof of per-node HPO necessity (M1 Max −12.1% at γ=4 vs. M3 Ultra +7.0%), and separated Cached Migration vs. Live P→D Handoff latency."
   }
 };
 
@@ -579,11 +570,10 @@ make paper      # Compile paper/braidserve_paper.pdf (zero overfull hboxes)</cod
   repro: `<h3>Reproducing Benchmarks &amp; Figures</h3>
     <p>All benchmark logs are committed under <code>bench/</code> alongside their generator scripts:</p>
     <ul>
-      <li><code>bench/braidserve_bench.json</code> — Rust 8T magazine slab (61.4×), bump arena (13.4×), 1-user fast-path (17.9×).</li>
-      <li><code>bench/head_to_head_mlx_results.json</code> — Live HTTP/SSE vs. official <code>mlx_lm.server</code> (119.1× chat TTFT, 5.8× prefix burst).</li>
-      <li><code>bench/m1pro_gpu_bench.json</code> — Live PyTorch MPS FP16 serving (40.3× chat/8Ag, 9.2× cascade prefix, 16.8× AR vs. DiT).</li>
-      <li><code>bench/feedback_loop_e2e_results.json</code> — Multi-model fuzzy/mixed E2E trace (2.98×–3.04× additional live feedback gain).</li>
-      <li><code>bench/perf_report.json</code> — Audited 6-node heterogeneous roofline model (10.21× fleet throughput, 15.85× TTFT).</li>
+      <li><code>bench/braidserve_bench.json</code> — Rust 8T magazine slab (61.4×), bump arena (13.4×), 1-user fast-path (17.8×).</li>
+      <li><code>bench/head_to_head_mlx_results.json</code> — Live HTTP/SSE vs. official <code>mlx_lm.server</code> (N=3: 86.6× mean / 119.1× p50 chat TTFT, 5.80× prefix burst).</li>
+      <li><code>bench/feedback_loop_e2e_results.json</code> — Clean 3-arm live Metal self-healing recovery with per-request logs (3.03×–3.30× recovery vs. cold static, 73–79% of tuned oracle).</li>
+      <li><code>bench/perf_report.json</code> — Coupled 6-node MoE physical roofline model (5.65× fleet throughput, 38.1× 64-user p50 TTFT, strictly below 3,203 tok/s ceiling).</li>
     </ul>`
 };
 
